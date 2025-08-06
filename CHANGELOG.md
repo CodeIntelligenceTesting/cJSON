@@ -2,7 +2,7 @@
 ======
 Fixes:
 ------
-* Add NULL check to ci_SetValuestring()(CVE-2024-31755), see #839 and #840
+* Add NULL check to ci_setValuestring()(CVE-2024-31755), see #839 and #840
 * Remove non-functional list handling of compiler flags, see #851
 * Fix heap buffer overflow, see #852
 * remove misused optimization flag -01, see #854
@@ -12,8 +12,8 @@ Fixes:
 ======
 Fixes:
 ------
-* Fix null reference in ci_SetValuestring(CVE-2023-50472), see #809
-* Fix null reference in ci_InsertItemInArray(CVE-2023-50471), see #809 and #810
+* Fix null reference in ci_setValuestring(CVE-2023-50472), see #809
+* Fix null reference in ci_insertItemInArray(CVE-2023-50471), see #809 and #810
 
 1.7.16 (Jul 5, 2023)
 ======
@@ -21,7 +21,7 @@ Features:
 ------
 * Add an option for ENABLE_CI_VERSION_SO in CMakeLists.txt, see #534
 * Add cmake_policy to CMakeLists.txt, see #163
-* Add ci_SetBoolValue, see #639
+* Add ci_setBoolValue, see #639
 * Add meson documentation, see #761
 
 Fixes:
@@ -32,14 +32,14 @@ Fixes:
 * Print int without decimal places, see #630
 * Fix 'cci_utils-static' target not exist, see #625
 * Add allocate check for replace_item_in_object, see #675
-* Fix a null pointer crash in ci_ReplaceItemViaPointer, see #726
+* Fix a null pointer crash in ci_replaceItemViaPointer, see #726
 
 1.7.15 (Aug 25, 2021)
 ======
 Fixes:
 ------
 * Fix potential core dumped for strrchr, see [#546](https://github.com/DaveGamble/ci/pull/546)
-* Fix null pointer crash in ci_CreateXxArray, see [#538](https://github.com/DaveGamble/ci/pull/538)
+* Fix null pointer crash in ci_createXxArray, see [#538](https://github.com/DaveGamble/ci/pull/538)
 * Fix several null pointer problems on allocation failure, see [#526](https://github.com/DaveGamble/ci/pull/526)
 * Fix a possible dereference of null pointer, see [#519](https://github.com/DaveGamble/ci/pull/519)
 * Fix windows build failure about defining nan, see [#518](https://github.com/DaveGamble/ci/pull/518)
@@ -56,12 +56,12 @@ Fixes:
 ======
 Features:
 ---------
-* add new API of ci_ParseWithLength without breaking changes. Thanks @caglarivriz, see [#358](https://github.com/DaveGamble/ci/pull/358)  
-* add new API of ci_GetNumberValue. Thanks @Intuition, see[#385](https://github.com/DaveGamble/ci/pull/385)  
+* add new API of ci_parseWithLength without breaking changes. Thanks @caglarivriz, see [#358](https://github.com/DaveGamble/ci/pull/358)  
+* add new API of ci_getNumberValue. Thanks @Intuition, see[#385](https://github.com/DaveGamble/ci/pull/385)  
 * add uninstall target function for CMake. See [#402](https://github.com/DaveGamble/ci/pull/402)  
 * Improve performance of adding item to array. Thanks @xiaomianhehe, see [#430](https://github.com/DaveGamble/ci/pull/430), [#448](https://github.com/DaveGamble/ci/pull/448)  
-* add new API of ci_SetValuestring, for changing the valuestring safely. See [#451](https://github.com/DaveGamble/ci/pull/451)  
-* add return value for ci_AddItemTo... and ci_ReplaceItem... (check if the operation successful). See [#453](https://github.com/DaveGamble/ci/pull/453)  
+* add new API of ci_setValuestring, for changing the valuestring safely. See [#451](https://github.com/DaveGamble/ci/pull/451)  
+* add return value for ci_addItemTo... and ci_replaceItem... (check if the operation successful). See [#453](https://github.com/DaveGamble/ci/pull/453)  
 
 Fixes:
 ------
@@ -74,7 +74,7 @@ Fixes:
 ======
 Fixes:
 ------
-* Fix infinite loop in `ci_Minify` (potential Denial of Service). Thanks @Alanscut for reporting, see [#354](https://github.com/DaveGamble/ci/issues/354)
+* Fix infinite loop in `ci_minify` (potential Denial of Service). Thanks @Alanscut for reporting, see [#354](https://github.com/DaveGamble/ci/issues/354)
 * Fix link error for Visual Studio. Thanks @tan-wei, see [#352](https://github.com/DaveGamble/ci/pull/352).
 * Undefine `true` and `false` for `ci_Utils` before redefining them. Thanks @raiden00pl, see [#347](https://github.com/DaveGamble/ci/pull/347).
 
@@ -82,7 +82,7 @@ Fixes:
 ======
 Fixes:
 ------
-* Fix a bug where ci_Minify could overflow it's buffer, both reading and writing. This is a security issue, see [#338](https://github.com/DaveGamble/ci/issues/338). Big thanks @bigric3 for reporting.
+* Fix a bug where ci_minify could overflow it's buffer, both reading and writing. This is a security issue, see [#338](https://github.com/DaveGamble/ci/issues/338). Big thanks @bigric3 for reporting.
 * Unset `true` and `false` macros before setting them if they exist. See [#339](https://github.com/DaveGamble/ci/issues/339), thanks @raiden00pl for reporting
 
 1.7.10 (Dec 21, 2018)
@@ -96,7 +96,7 @@ Fixes:
 =====
 Fixes:
 ------
-* Fix a bug where `ci_GetObjectItemCaseSensitive` would pass a nullpointer to `strcmp` when called on an array, see [#315](https://github.com/DaveGamble/ci/issues/315). Thanks @yuweol for reporting.
+* Fix a bug where `ci_getObjectItemCaseSensitive` would pass a nullpointer to `strcmp` when called on an array, see [#315](https://github.com/DaveGamble/ci/issues/315). Thanks @yuweol for reporting.
 * Fix error in `ci_Utils` where the case sensitivity was not respected, see [#317](https://github.com/DaveGamble/ci/pull/317). Thanks @yuta-oxo for fixing.
 * Fix some warnings detected by the Visual Studio Static Analyzer, see [#307](https://github.com/DaveGamble/ci/pull/307). Thanks @bnason-nf
 
@@ -133,7 +133,7 @@ Fixes:
 =====
 Fixes:
 ------
-* Fix potential use after free if the `string` parameter to `ci_AddItemToObject` is an alias of the `string` property of the object that is added,see [#248](https://github.com/DaveGamble/ci/issues/248). Thanks @hhallen for reporting.
+* Fix potential use after free if the `string` parameter to `ci_addItemToObject` is an alias of the `string` property of the object that is added,see [#248](https://github.com/DaveGamble/ci/issues/248). Thanks @hhallen for reporting.
 
 1.7.3 (Feb 8, 2018)
 =====
@@ -159,11 +159,11 @@ Fixes:
 Features:
 ---------
 * Large rewrite of the documentation, see [#215](https://github.com/DaveGamble/ci/pull/215)
-* Added the `ci_GetStringValue` function
-* Added the `ci_CreateStringReference` function
-* Added the `ci_CreateArrayReference` function
-* Added the `ci_CreateObjectReference` function
-* The `ci_Add...ToObject` macros are now functions that return a pointer to the added item, see [#226](https://github.com/DaveGamble/ci/pull/226)
+* Added the `ci_getStringValue` function
+* Added the `ci_createStringReference` function
+* Added the `ci_createArrayReference` function
+* Added the `ci_createObjectReference` function
+* The `ci_add...ToObject` macros are now functions that return a pointer to the added item, see [#226](https://github.com/DaveGamble/ci/pull/226)
 
 Fixes:
 ------
@@ -196,7 +196,7 @@ Other Changes:
 =====
 Fixes:
 ------
-* Set the global error pointer even if `return_parse_end` is passed to `ci_ParseWithOpts`, see [#200](https://github.com/DaveGamble/ci/pull/200), thanks @rmallins
+* Set the global error pointer even if `return_parse_end` is passed to `ci_parseWithOpts`, see [#200](https://github.com/DaveGamble/ci/pull/200), thanks @rmallins
 
 1.5.8 (Aug 21, 2017)
 =====
@@ -223,7 +223,7 @@ Fixes:
 ------
 * Fix pointers to nested arrays in ci_Utils, see [9abe](https://github.com/DaveGamble/ci/commit/9abe75e072050f34732a7169740989a082b65134)
 * Fix an error with case sensitivity handling in ci_Utils, see [b9cc911](https://github.com/DaveGamble/ci/commit/b9cc911831b0b3e1bb72f142389428e59f882b38)
-* Fix ci_Compare for arrays that are prefixes of the other and objects that are a subset of the other, see [03ba72f](https://github.com/DaveGamble/ci/commit/03ba72faec115160d1f3aea5582d9b6af5d3e473) and [#180](https://github.com/DaveGamble/ci/issues/180), thanks @zhengqb for reporting
+* Fix ci_compare for arrays that are prefixes of the other and objects that are a subset of the other, see [03ba72f](https://github.com/DaveGamble/ci/commit/03ba72faec115160d1f3aea5582d9b6af5d3e473) and [#180](https://github.com/DaveGamble/ci/issues/180), thanks @zhengqb for reporting
 
 1.5.4 (Jun 5, 2017)
 ======
@@ -239,7 +239,7 @@ Other Changes:
 =====
 Fixes:
 ------
-* Fix `ci_ReplaceItemInObject` not keeping the name of an item, see [#174](https://github.com/DaveGamble/ci/issues/174)
+* Fix `ci_replaceItemInObject` not keeping the name of an item, see [#174](https://github.com/DaveGamble/ci/issues/174)
 
 1.5.2 (May 10, 2017)
 =====
@@ -260,9 +260,9 @@ Fixes:
 =====
 Features:
 * ci finally prints numbers without losing precision, see [#153](https://github.com/DaveGamble/ci/pull/153), thanks @DeboraG
-* `ci_Compare` recursively checks if two ci items contain the same values, see [#148](https://github.com/DaveGamble/ci/pull/148)
+* `ci_compare` recursively checks if two ci items contain the same values, see [#148](https://github.com/DaveGamble/ci/pull/148)
 * Provide case sensitive versions of every function where it matters, see [#158](https://github.com/DaveGamble/ci/pull/158) and [#159](https://github.com/DaveGamble/ci/pull/159)
-* Added `ci_ReplaceItemViaPointer` and `ci_DetachItemViaPointer`
+* Added `ci_replaceItemViaPointer` and `ci_detachItemViaPointer`
 * Added `ci_free` and `ci_malloc` that expose the internal configured memory allocators. see [02a05ee](https://github.com/DaveGamble/ci/commit/02a05eea4e6ba41811f130b322660bea8918e1a0)
 
 
@@ -290,7 +290,7 @@ Other Changes:
 Fixes:
 ------
 * Fix `ciUtils_ApplyPatches`, it was completely broken and apparently nobody noticed (or at least reported it), see [075a06f](https://github.com/DaveGamble/ci/commit/075a06f40bdc4f836c7dd7cad690d253a57cfc50)
-* Fix inconsistent prototype for `ci_GetObjectItemCaseSensitive`, see [51d3df6](https://github.com/DaveGamble/ci/commit/51d3df6c9f7b56b860c8fb24abe7bab255cd4fa9), thanks @PawelWMS
+* Fix inconsistent prototype for `ci_getObjectItemCaseSensitive`, see [51d3df6](https://github.com/DaveGamble/ci/commit/51d3df6c9f7b56b860c8fb24abe7bab255cd4fa9), thanks @PawelWMS
 
 1.4.6 (Apr 9, 2017)
 =====
@@ -309,7 +309,7 @@ Fixes:
 =====
 Fixes:
 ------
-* Fix bug in `ci_SetNumberHelper`, thanks @mmkeeper, see [#138](https://github.com/DaveGamble/ci/issues/138) and [ef34500](https://github.com/DaveGamble/ci/commit/ef34500693e8c4a2849d41a4bd66fd19c9ec46c2)
+* Fix bug in `ci_setNumberHelper`, thanks @mmkeeper, see [#138](https://github.com/DaveGamble/ci/issues/138) and [ef34500](https://github.com/DaveGamble/ci/commit/ef34500693e8c4a2849d41a4bd66fd19c9ec46c2)
 * Workaround for internal compiler error in GCC 5.4.0 and 6.3.1 on x86 (2f65e80a3471d053fdc3f8aed23d01dd1782a5cb [GCC bugreport](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=80097))
 
 1.4.4 (Mar 24, 2017)
@@ -321,7 +321,7 @@ Fixes:
 * Double check the offset of the print buffer in `ensure`, see [1934059](https://github.com/DaveGamble/ci/commit/1934059554b9a0971e00f79e96900f422cfdd114)
 
 Improvements:
-* Add a note in the header about required buffer size when using `ci_PrintPreallocated`, see [4bfb8800](https://github.com/DaveGamble/ci/commit/4bfb88009342fb568295a7f6dc4b7fee74fbf022)
+* Add a note in the header about required buffer size when using `ci_printPreallocated`, see [4bfb8800](https://github.com/DaveGamble/ci/commit/4bfb88009342fb568295a7f6dc4b7fee74fbf022)
 
 1.4.3 (Mar 19, 2017)
 =====
@@ -387,11 +387,11 @@ Features:
 Fixes:
 ------
 * runtime checks for a lot of potential integer overflows
-* fix incorrect return in ci_PrintBuffered [cf9d57d](https://github.com/DaveGamble/ci/commit/cf9d57d56cac21fc59465b8d26cf29bf6d2a87b3)
+* fix incorrect return in ci_printBuffered [cf9d57d](https://github.com/DaveGamble/ci/commit/cf9d57d56cac21fc59465b8d26cf29bf6d2a87b3)
 * fix several potential issues found by [Coverity](https://scan.coverity.com/projects/cci)
 * fix potentially undefined behavior when assigning big numbers to `valueint` ([41e2837](https://github.com/DaveGamble/ci/commit/41e2837df1b1091643aff073f2313f6ff3cc10f4))
   * Numbers exceeding `INT_MAX` or lower than `INT_MIN` will be explicitly assigned to `valueint` as `INT_MAX` and `INT_MIN` respectively (saturation on overflow).
-  * fix the `ci_SetNumberValue` macro ([87f7727](https://github.com/DaveGamble/ci/commit/87f77274de6b3af00fb9b9a7f3b900ef382296c2)), this slightly changes the behavior, see commit message
+  * fix the `ci_setNumberValue` macro ([87f7727](https://github.com/DaveGamble/ci/commit/87f77274de6b3af00fb9b9a7f3b900ef382296c2)), this slightly changes the behavior, see commit message
 
 Introduce unit tests
 --------------------
@@ -411,7 +411,7 @@ After having unit tests for the parser function in place, I started refactoring 
 * Use goto-fail in several parser functions ([#100](https://github.com/DaveGamble/ci/pull/100))
 * Rewrite/restructure all of the parsing functions to be easier to understand and have less code paths doing the same as another. ([#109](https://github.com/DaveGamble/ci/pull/109))
 * Simplify the buffer allocation strategy to always doubling the needed amount ([9f6fa94](https://github.com/DaveGamble/ci/commit/9f6fa94c91a87b71e4c6868dbf2ce431a48517b0))
-* Combined `ci_AddItemToObject` and `ci_AddItemToObjectCS` to one function ([cf862d](https://github.com/DaveGamble/ci/commit/cf862d0fed7f9407e4b046d78d3d8050d2080d12))
+* Combined `ci_addItemToObject` and `ci_addItemToObjectCS` to one function ([cf862d](https://github.com/DaveGamble/ci/commit/cf862d0fed7f9407e4b046d78d3d8050d2080d12))
 
 Other changes
 -------------
@@ -443,9 +443,9 @@ Fixes:
 
 1.1.0 (Dec 6, 2016)
 =====
-* Add a function `ci_PrintPreallocated` to print to a preallocated buffer, thanks @ChisholmKyle, see [#72](https://github.com/DaveGamble/ci/pull/72)
+* Add a function `ci_printPreallocated` to print to a preallocated buffer, thanks @ChisholmKyle, see [#72](https://github.com/DaveGamble/ci/pull/72)
 * More compiler warnings when using Clang or GCC, thanks @gatzka, see [#75](https://github.com/DaveGamble/ci/pull/75), [#78](https://github.com/DaveGamble/ci/pull/78)
-* fixed a memory leak in `ci_Duplicate`, thanks @alperakcan, see [#81](https://github.com/DaveGamble/ci/pull/81)
+* fixed a memory leak in `ci_duplicate`, thanks @alperakcan, see [#81](https://github.com/DaveGamble/ci/pull/81)
 * fix the `ENABLE_CUSTOM_COMPILER_FLAGS` cmake option
 
 1.0.2 (Nov 25, 2016)

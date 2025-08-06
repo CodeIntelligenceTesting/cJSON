@@ -113,7 +113,7 @@ typedef struct ci
 
     /* The item's string, if type==ci_String  and type == ci_Raw */
     char *valuestring;
-    /* writing to valueint is DEPRECATED, use ci_SetNumberValue instead */
+    /* writing to valueint is DEPRECATED, use ci_setNumberValue instead */
     int valueint;
     /* The item's number, if type==ci_Number */
     double valuedouble;
@@ -147,146 +147,146 @@ typedef int ci_bool;
 CI_PUBLIC(const char*) ci_Version(void);
 
 /* Supply malloc, realloc and free functions to ci */
-CI_PUBLIC(void) ci_InitHooks(ci_Hooks* hooks);
+CI_PUBLIC(void) ci_initHooks(ci_Hooks* hooks);
 
-/* Memory Management: the caller is always responsible to free the results from all variants of ci_Parse (with ci_Delete) and ci_Print (with stdlib free, ci_Hooks.free_fn, or ci_free as appropriate). The exception is ci_PrintPreallocated, where the caller has full responsibility of the buffer. */
+/* Memory Management: the caller is always responsible to free the results from all variants of ci_parse (with ci_delete) and ci_print (with stdlib free, ci_Hooks.free_fn, or ci_free as appropriate). The exception is ci_printPreallocated, where the caller has full responsibility of the buffer. */
 /* Supply a block of CI, and this returns a ci object you can interrogate. */
-CI_PUBLIC(ci *) ci_Parse(const char *value);
-CI_PUBLIC(ci *) ci_ParseWithLength(const char *value, size_t buffer_length);
+CI_PUBLIC(ci *) ci_parse(const char *value);
+CI_PUBLIC(ci *) ci_parseWithLength(const char *value, size_t buffer_length);
 /* ParseWithOpts allows you to require (and check) that the CI is null terminated, and to retrieve the pointer to the final byte parsed. */
-/* If you supply a ptr in return_parse_end and parsing fails, then return_parse_end will contain a pointer to the error so will match ci_GetErrorPtr(). */
-CI_PUBLIC(ci *) ci_ParseWithOpts(const char *value, const char **return_parse_end, ci_bool require_null_terminated);
-CI_PUBLIC(ci *) ci_ParseWithLengthOpts(const char *value, size_t buffer_length, const char **return_parse_end, ci_bool require_null_terminated);
+/* If you supply a ptr in return_parse_end and parsing fails, then return_parse_end will contain a pointer to the error so will match ci_getErrorPtr(). */
+CI_PUBLIC(ci *) ci_parseWithOpts(const char *value, const char **return_parse_end, ci_bool require_null_terminated);
+CI_PUBLIC(ci *) ci_parseWithLengthOpts(const char *value, size_t buffer_length, const char **return_parse_end, ci_bool require_null_terminated);
 
 /* Render a ci entity to text for transfer/storage. */
-CI_PUBLIC(char *) ci_Print(const ci *item);
+CI_PUBLIC(char *) ci_print(const ci *item);
 /* Render a ci entity to text for transfer/storage without any formatting. */
-CI_PUBLIC(char *) ci_PrintUnformatted(const ci *item);
+CI_PUBLIC(char *) ci_printUnformatted(const ci *item);
 /* Render a ci entity to text using a buffered strategy. prebuffer is a guess at the final size. guessing well reduces reallocation. fmt=0 gives unformatted, =1 gives formatted */
-CI_PUBLIC(char *) ci_PrintBuffered(const ci *item, int prebuffer, ci_bool fmt);
+CI_PUBLIC(char *) ci_printBuffered(const ci *item, int prebuffer, ci_bool fmt);
 /* Render a ci entity to text using a buffer already allocated in memory with given length. Returns 1 on success and 0 on failure. */
 /* NOTE: ci is not always 100% accurate in estimating how much memory it will use, so to be safe allocate 5 bytes more than you actually need */
-CI_PUBLIC(ci_bool) ci_PrintPreallocated(ci *item, char *buffer, const int length, const ci_bool format);
+CI_PUBLIC(ci_bool) ci_printPreallocated(ci *item, char *buffer, const int length, const ci_bool format);
 /* Delete a ci entity and all subentities. */
-CI_PUBLIC(void) ci_Delete(ci *item);
+CI_PUBLIC(void) ci_delete(ci *item);
 
 /* Returns the number of items in an array (or object). */
-CI_PUBLIC(int) ci_GetArraySize(const ci *array);
+CI_PUBLIC(int) ci_getArraySize(const ci *array);
 /* Retrieve item number "index" from array "array". Returns NULL if unsuccessful. */
-CI_PUBLIC(ci *) ci_GetArrayItem(const ci *array, int index);
+CI_PUBLIC(ci *) ci_getArrayItem(const ci *array, int index);
 /* Get item "string" from object. Case insensitive. */
-CI_PUBLIC(ci *) ci_GetObjectItem(const ci * const object, const char * const string);
-CI_PUBLIC(ci *) ci_GetObjectItemCaseSensitive(const ci * const object, const char * const string);
+CI_PUBLIC(ci *) ci_getObjectItem(const ci * const object, const char * const string);
+CI_PUBLIC(ci *) ci_getObjectItemCaseSensitive(const ci * const object, const char * const string);
 CI_PUBLIC(ci_bool) ci_HasObjectItem(const ci *object, const char *string);
-/* For analysing failed parses. This returns a pointer to the parse error. You'll probably need to look a few chars back to make sense of it. Defined when ci_Parse() returns 0. 0 when ci_Parse() succeeds. */
-CI_PUBLIC(const char *) ci_GetErrorPtr(void);
+/* For analysing failed parses. This returns a pointer to the parse error. You'll probably need to look a few chars back to make sense of it. Defined when ci_parse() returns 0. 0 when ci_parse() succeeds. */
+CI_PUBLIC(const char *) ci_getErrorPtr(void);
 
 /* Check item type and return its value */
-CI_PUBLIC(char *) ci_GetStringValue(const ci * const item);
-CI_PUBLIC(double) ci_GetNumberValue(const ci * const item);
+CI_PUBLIC(char *) ci_getStringValue(const ci * const item);
+CI_PUBLIC(double) ci_getNumberValue(const ci * const item);
 
 /* These functions check the type of an item */
-CI_PUBLIC(ci_bool) ci_IsInvalid(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsFalse(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsTrue(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsBool(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsNull(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsNumber(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsString(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsArray(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsObject(const ci * const item);
-CI_PUBLIC(ci_bool) ci_IsRaw(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isInvalid(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isFalse(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isTrue(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isBool(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isNull(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isNumber(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isString(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isArray(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isObject(const ci * const item);
+CI_PUBLIC(ci_bool) ci_isRaw(const ci * const item);
 
 /* These calls create a ci item of the appropriate type. */
-CI_PUBLIC(ci *) ci_CreateNull(void);
-CI_PUBLIC(ci *) ci_CreateTrue(void);
-CI_PUBLIC(ci *) ci_CreateFalse(void);
-CI_PUBLIC(ci *) ci_CreateBool(ci_bool boolean);
-CI_PUBLIC(ci *) ci_CreateNumber(double num);
-CI_PUBLIC(ci *) ci_CreateString(const char *string);
+CI_PUBLIC(ci *) ci_createNull(void);
+CI_PUBLIC(ci *) ci_createTrue(void);
+CI_PUBLIC(ci *) ci_createFalse(void);
+CI_PUBLIC(ci *) ci_createBool(ci_bool boolean);
+CI_PUBLIC(ci *) ci_createNumber(double num);
+CI_PUBLIC(ci *) ci_createString(const char *string);
 /* raw ci */
-CI_PUBLIC(ci *) ci_CreateRaw(const char *raw);
-CI_PUBLIC(ci *) ci_CreateArray(void);
-CI_PUBLIC(ci *) ci_CreateObject(void);
+CI_PUBLIC(ci *) ci_createRaw(const char *raw);
+CI_PUBLIC(ci *) ci_createArray(void);
+CI_PUBLIC(ci *) ci_createObject(void);
 
 /* Create a string where valuestring references a string so
- * it will not be freed by ci_Delete */
-CI_PUBLIC(ci *) ci_CreateStringReference(const char *string);
+ * it will not be freed by ci_delete */
+CI_PUBLIC(ci *) ci_createStringReference(const char *string);
 /* Create an object/array that only references it's elements so
- * they will not be freed by ci_Delete */
-CI_PUBLIC(ci *) ci_CreateObjectReference(const ci *child);
-CI_PUBLIC(ci *) ci_CreateArrayReference(const ci *child);
+ * they will not be freed by ci_delete */
+CI_PUBLIC(ci *) ci_createObjectReference(const ci *child);
+CI_PUBLIC(ci *) ci_createArrayReference(const ci *child);
 
 /* These utilities create an Array of count items.
  * The parameter count cannot be greater than the number of elements in the number array, otherwise array access will be out of bounds.*/
-CI_PUBLIC(ci *) ci_CreateIntArray(const int *numbers, int count);
-CI_PUBLIC(ci *) ci_CreateFloatArray(const float *numbers, int count);
-CI_PUBLIC(ci *) ci_CreateDoubleArray(const double *numbers, int count);
-CI_PUBLIC(ci *) ci_CreateStringArray(const char *const *strings, int count);
+CI_PUBLIC(ci *) ci_createIntArray(const int *numbers, int count);
+CI_PUBLIC(ci *) ci_createFloatArray(const float *numbers, int count);
+CI_PUBLIC(ci *) ci_createDoubleArray(const double *numbers, int count);
+CI_PUBLIC(ci *) ci_createStringArray(const char *const *strings, int count);
 
 /* Append item to the specified array/object. */
-CI_PUBLIC(ci_bool) ci_AddItemToArray(ci *array, ci *item);
-CI_PUBLIC(ci_bool) ci_AddItemToObject(ci *object, const char *string, ci *item);
+CI_PUBLIC(ci_bool) ci_addItemToArray(ci *array, ci *item);
+CI_PUBLIC(ci_bool) ci_addItemToObject(ci *object, const char *string, ci *item);
 /* Use this when string is definitely const (i.e. a literal, or as good as), and will definitely survive the ci object.
  * WARNING: When this function was used, make sure to always check that (item->type & ci_StringIsConst) is zero before
  * writing to `item->string` */
-CI_PUBLIC(ci_bool) ci_AddItemToObjectCS(ci *object, const char *string, ci *item);
+CI_PUBLIC(ci_bool) ci_addItemToObjectCS(ci *object, const char *string, ci *item);
 /* Append reference to item to the specified array/object. Use this when you want to add an existing ci to a new ci, but don't want to corrupt your existing ci. */
-CI_PUBLIC(ci_bool) ci_AddItemReferenceToArray(ci *array, ci *item);
-CI_PUBLIC(ci_bool) ci_AddItemReferenceToObject(ci *object, const char *string, ci *item);
+CI_PUBLIC(ci_bool) ci_addItemReferenceToArray(ci *array, ci *item);
+CI_PUBLIC(ci_bool) ci_addItemReferenceToObject(ci *object, const char *string, ci *item);
 
 /* Remove/Detach items from Arrays/Objects. */
-CI_PUBLIC(ci *) ci_DetachItemViaPointer(ci *parent, ci * const item);
-CI_PUBLIC(ci *) ci_DetachItemFromArray(ci *array, int which);
-CI_PUBLIC(void) ci_DeleteItemFromArray(ci *array, int which);
-CI_PUBLIC(ci *) ci_DetachItemFromObject(ci *object, const char *string);
-CI_PUBLIC(ci *) ci_DetachItemFromObjectCaseSensitive(ci *object, const char *string);
-CI_PUBLIC(void) ci_DeleteItemFromObject(ci *object, const char *string);
-CI_PUBLIC(void) ci_DeleteItemFromObjectCaseSensitive(ci *object, const char *string);
+CI_PUBLIC(ci *) ci_detachItemViaPointer(ci *parent, ci * const item);
+CI_PUBLIC(ci *) ci_detachItemFromArray(ci *array, int which);
+CI_PUBLIC(void) ci_deleteItemFromArray(ci *array, int which);
+CI_PUBLIC(ci *) ci_detachItemFromObject(ci *object, const char *string);
+CI_PUBLIC(ci *) ci_detachItemFromObjectCaseSensitive(ci *object, const char *string);
+CI_PUBLIC(void) ci_deleteItemFromObject(ci *object, const char *string);
+CI_PUBLIC(void) ci_deleteItemFromObjectCaseSensitive(ci *object, const char *string);
 
 /* Update array items. */
-CI_PUBLIC(ci_bool) ci_InsertItemInArray(ci *array, int which, ci *newitem); /* Shifts pre-existing items to the right. */
-CI_PUBLIC(ci_bool) ci_ReplaceItemViaPointer(ci * const parent, ci * const item, ci * replacement);
-CI_PUBLIC(ci_bool) ci_ReplaceItemInArray(ci *array, int which, ci *newitem);
-CI_PUBLIC(ci_bool) ci_ReplaceItemInObject(ci *object,const char *string,ci *newitem);
-CI_PUBLIC(ci_bool) ci_ReplaceItemInObjectCaseSensitive(ci *object,const char *string,ci *newitem);
+CI_PUBLIC(ci_bool) ci_insertItemInArray(ci *array, int which, ci *newitem); /* Shifts pre-existing items to the right. */
+CI_PUBLIC(ci_bool) ci_replaceItemViaPointer(ci * const parent, ci * const item, ci * replacement);
+CI_PUBLIC(ci_bool) ci_replaceItemInArray(ci *array, int which, ci *newitem);
+CI_PUBLIC(ci_bool) ci_replaceItemInObject(ci *object,const char *string,ci *newitem);
+CI_PUBLIC(ci_bool) ci_replaceItemInObjectCaseSensitive(ci *object,const char *string,ci *newitem);
 
 /* Duplicate a ci item */
-CI_PUBLIC(ci *) ci_Duplicate(const ci *item, ci_bool recurse);
+CI_PUBLIC(ci *) ci_duplicate(const ci *item, ci_bool recurse);
 /* Duplicate will create a new, identical ci item to the one you pass, in new memory that will
  * need to be released. With recurse!=0, it will duplicate any children connected to the item.
  * The item->next and ->prev pointers are always zero on return from Duplicate. */
 /* Recursively compare two ci items for equality. If either a or b is NULL or invalid, they will be considered unequal.
  * case_sensitive determines if object keys are treated case sensitive (1) or case insensitive (0) */
-CI_PUBLIC(ci_bool) ci_Compare(const ci * const a, const ci * const b, const ci_bool case_sensitive);
+CI_PUBLIC(ci_bool) ci_compare(const ci * const a, const ci * const b, const ci_bool case_sensitive);
 
 /* Minify a strings, remove blank characters(such as ' ', '\t', '\r', '\n') from strings.
  * The input pointer ci cannot point to a read-only address area, such as a string constant, 
  * but should point to a readable and writable address area. */
-CI_PUBLIC(void) ci_Minify(char *ci);
+CI_PUBLIC(void) ci_minify(char *ci);
 
 /* Helper functions for creating and adding items to an object at the same time.
  * They return the added item or NULL on failure. */
-CI_PUBLIC(ci*) ci_AddNullToObject(ci * const object, const char * const name);
-CI_PUBLIC(ci*) ci_AddTrueToObject(ci * const object, const char * const name);
-CI_PUBLIC(ci*) ci_AddFalseToObject(ci * const object, const char * const name);
-CI_PUBLIC(ci*) ci_AddBoolToObject(ci * const object, const char * const name, const ci_bool boolean);
-CI_PUBLIC(ci*) ci_AddNumberToObject(ci * const object, const char * const name, const double number);
-CI_PUBLIC(ci*) ci_AddStringToObject(ci * const object, const char * const name, const char * const string);
-CI_PUBLIC(ci*) ci_AddRawToObject(ci * const object, const char * const name, const char * const raw);
-CI_PUBLIC(ci*) ci_AddObjectToObject(ci * const object, const char * const name);
-CI_PUBLIC(ci*) ci_AddArrayToObject(ci * const object, const char * const name);
+CI_PUBLIC(ci*) ci_addNullToObject(ci * const object, const char * const name);
+CI_PUBLIC(ci*) ci_addTrueToObject(ci * const object, const char * const name);
+CI_PUBLIC(ci*) ci_addFalseToObject(ci * const object, const char * const name);
+CI_PUBLIC(ci*) ci_addBoolToObject(ci * const object, const char * const name, const ci_bool boolean);
+CI_PUBLIC(ci*) ci_addNumberToObject(ci * const object, const char * const name, const double number);
+CI_PUBLIC(ci*) ci_addStringToObject(ci * const object, const char * const name, const char * const string);
+CI_PUBLIC(ci*) ci_addRawToObject(ci * const object, const char * const name, const char * const raw);
+CI_PUBLIC(ci*) ci_addObjectToObject(ci * const object, const char * const name);
+CI_PUBLIC(ci*) ci_addArrayToObject(ci * const object, const char * const name);
 
 /* When assigning an integer value, it needs to be propagated to valuedouble too. */
-#define ci_SetIntValue(object, number) ((object) ? (object)->valueint = (object)->valuedouble = (number) : (number))
-/* helper for the ci_SetNumberValue macro */
-CI_PUBLIC(double) ci_SetNumberHelper(ci *object, double number);
-#define ci_SetNumberValue(object, number) ((object != NULL) ? ci_SetNumberHelper(object, (double)number) : (number))
+#define ci_setIntValue(object, number) ((object) ? (object)->valueint = (object)->valuedouble = (number) : (number))
+/* helper for the ci_setNumberValue macro */
+CI_PUBLIC(double) ci_setNumberHelper(ci *object, double number);
+#define ci_setNumberValue(object, number) ((object != NULL) ? ci_setNumberHelper(object, (double)number) : (number))
 /* Change the valuestring of a ci_String object, only takes effect when type of object is ci_String */
-CI_PUBLIC(char*) ci_SetValuestring(ci *object, const char *valuestring);
+CI_PUBLIC(char*) ci_setValuestring(ci *object, const char *valuestring);
 
 /* If the object is not a boolean type this does nothing and returns ci_Invalid else it returns the new type*/
-#define ci_SetBoolValue(object, boolValue) ( \
+#define ci_setBoolValue(object, boolValue) ( \
     (object != NULL && ((object)->type & (ci_False|ci_True))) ? \
     (object)->type=((object)->type &(~(ci_False|ci_True)))|((boolValue)?ci_True:ci_False) : \
     ci_Invalid\
@@ -295,7 +295,7 @@ CI_PUBLIC(char*) ci_SetValuestring(ci *object, const char *valuestring);
 /* Macro for iterating over an array or object */
 #define ci_ArrayForEach(element, array) for(element = (array != NULL) ? (array)->child : NULL; element != NULL; element = element->next)
 
-/* malloc/free objects using the malloc/free functions that have been set with ci_InitHooks */
+/* malloc/free objects using the malloc/free functions that have been set with ci_initHooks */
 CI_PUBLIC(void *) ci_malloc(size_t size);
 CI_PUBLIC(void) ci_free(void *object);
 

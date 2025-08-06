@@ -37,9 +37,9 @@ static ci *parse_test_file(const char * const filename)
     file = read_file(filename);
     TEST_ASSERT_NOT_NULL_MESSAGE(file, "Failed to read file.");
 
-    ci = ci_Parse(file);
+    ci = ci_parse(file);
     TEST_ASSERT_NOT_NULL_MESSAGE(ci, "Failed to parse test ci.");
-    TEST_ASSERT_TRUE_MESSAGE(ci_IsArray(ci), "Json is not an array.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_isArray(ci), "Json is not an array.");
 
     free(file);
 
@@ -59,8 +59,8 @@ static ci_bool test_apply_patch(const ci * const test)
     ci_bool successful = false;
 
     /* extract all the data out of the test */
-    comment = ci_GetObjectItemCaseSensitive(test, "comment");
-    if (ci_IsString(comment))
+    comment = ci_getObjectItemCaseSensitive(test, "comment");
+    if (ci_isString(comment))
     {
         printf("Testing \"%s\"\n", comment->valuestring);
     }
@@ -69,23 +69,23 @@ static ci_bool test_apply_patch(const ci * const test)
         printf("Testing unknown\n");
     }
 
-    disabled = ci_GetObjectItemCaseSensitive(test, "disabled");
-    if (ci_IsTrue(disabled))
+    disabled = ci_getObjectItemCaseSensitive(test, "disabled");
+    if (ci_isTrue(disabled))
     {
         printf("SKIPPED\n");
         return true;
     }
 
-    doc = ci_GetObjectItemCaseSensitive(test, "doc");
+    doc = ci_getObjectItemCaseSensitive(test, "doc");
     TEST_ASSERT_NOT_NULL_MESSAGE(doc, "No \"doc\" in the test.");
-    patch = ci_GetObjectItemCaseSensitive(test, "patch");
+    patch = ci_getObjectItemCaseSensitive(test, "patch");
     TEST_ASSERT_NOT_NULL_MESSAGE(patch, "No \"patch\"in the test.");
     /* Make a working copy of 'doc' */
-    object = ci_Duplicate(doc, true);
+    object = ci_duplicate(doc, true);
     TEST_ASSERT_NOT_NULL(object);
 
-    expected = ci_GetObjectItemCaseSensitive(test, "expected");
-    error_element = ci_GetObjectItemCaseSensitive(test, "error");
+    expected = ci_getObjectItemCaseSensitive(test, "expected");
+    error_element = ci_getObjectItemCaseSensitive(test, "error");
     if (error_element != NULL)
     {
         /* excepting an error */
@@ -101,11 +101,11 @@ static ci_bool test_apply_patch(const ci * const test)
 
         if (expected != NULL)
         {
-            successful = ci_Compare(object, expected, true);
+            successful = ci_compare(object, expected, true);
         }
     }
 
-    ci_Delete(object);
+    ci_delete(object);
 
     if (successful)
     {
@@ -131,24 +131,24 @@ static ci_bool test_generate_test(ci *test)
 
     char *printed_patch = NULL;
 
-    disabled = ci_GetObjectItemCaseSensitive(test, "disabled");
-    if (ci_IsTrue(disabled))
+    disabled = ci_getObjectItemCaseSensitive(test, "disabled");
+    if (ci_isTrue(disabled))
     {
         printf("SKIPPED\n");
         return true;
     }
 
-    doc = ci_GetObjectItemCaseSensitive(test, "doc");
+    doc = ci_getObjectItemCaseSensitive(test, "doc");
     TEST_ASSERT_NOT_NULL_MESSAGE(doc, "No \"doc\" in the test.");
 
     /* Make a working copy of 'doc' */
-    object = ci_Duplicate(doc, true);
+    object = ci_duplicate(doc, true);
     TEST_ASSERT_NOT_NULL(object);
 
-    expected = ci_GetObjectItemCaseSensitive(test, "expected");
+    expected = ci_getObjectItemCaseSensitive(test, "expected");
     if (expected == NULL)
     {
-        ci_Delete(object);
+        ci_delete(object);
         /* if there is no expected output, this test doesn't make sense */
         return true;
     }
@@ -156,17 +156,17 @@ static ci_bool test_generate_test(ci *test)
     patch = ciUtils_GeneratePatchesCaseSensitive(doc, expected);
     TEST_ASSERT_NOT_NULL_MESSAGE(patch, "Failed to generate patches.");
 
-    printed_patch = ci_Print(patch);
+    printed_patch = ci_print(patch);
     printf("%s\n", printed_patch);
     free(printed_patch);
 
     /* apply the generated patch */
     TEST_ASSERT_EQUAL_INT_MESSAGE(0, ciUtils_ApplyPatchesCaseSensitive(object, patch), "Failed to apply generated patch.");
 
-    successful = ci_Compare(object, expected, true);
+    successful = ci_compare(object, expected, true);
 
-    ci_Delete(patch);
-    ci_Delete(object);
+    ci_delete(patch);
+    ci_delete(object);
 
     if (successful)
     {
@@ -192,7 +192,7 @@ static void cci_utils_should_pass_ci_patch_test_tests(void)
         failed |= !test_generate_test(test);
     }
 
-    ci_Delete(tests);
+    ci_delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }
@@ -209,7 +209,7 @@ static void cci_utils_should_pass_ci_patch_test_spec_tests(void)
         failed |= !test_generate_test(test);
     }
 
-    ci_Delete(tests);
+    ci_delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }
@@ -226,7 +226,7 @@ static void cci_utils_should_pass_ci_patch_test_cci_utils_tests(void)
         failed |= !test_generate_test(test);
     }
 
-    ci_Delete(tests);
+    ci_delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }

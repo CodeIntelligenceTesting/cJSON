@@ -31,24 +31,24 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     formatted           = data[2] == '1' ? 1 : 0;
     buffered            = data[3] == '1' ? 1 : 0;
 
-    ciJ = ci_ParseWithOpts((const char*)data + offset, NULL, require_termination);
+    ciJ = ci_parseWithOpts((const char*)data + offset, NULL, require_termination);
 
     if(ciJ == NULL) return 0;
 
     if(buffered)
     {
-        printed_ci = ci_PrintBuffered(ciJ, 1, formatted);
+        printed_ci = ci_printBuffered(ciJ, 1, formatted);
     }
     else
     {
         /* unbuffered printing */
         if(formatted)
         {
-            printed_ci = ci_Print(ciJ);
+            printed_ci = ci_print(ciJ);
         }
         else
         {
-            printed_ci = ci_PrintUnformatted(ciJ);
+            printed_ci = ci_printUnformatted(ciJ);
         }
     }
 
@@ -61,12 +61,12 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 
         memcpy(copied, data, size);
 
-        ci_Minify((char*)copied + offset);
+        ci_minify((char*)copied + offset);
 
         free(copied);
     }
 
-    ci_Delete(ciJ);
+    ci_delete(ciJ);
 
     return 0;
 }

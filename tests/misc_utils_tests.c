@@ -31,7 +31,7 @@
 
 static void cci_utils_functions_shouldnt_crash_with_null_pointers(void)
 {
-    ci *item = ci_CreateString("item");
+    ci *item = ci_createString("item");
     TEST_ASSERT_NOT_NULL(item);
 
     TEST_ASSERT_NULL(ciUtils_GetPointer(item, NULL));
@@ -51,9 +51,9 @@ static void cci_utils_functions_shouldnt_crash_with_null_pointers(void)
     ciUtils_ApplyPatchesCaseSensitive(item, NULL);
     ciUtils_ApplyPatchesCaseSensitive(NULL, item);
     TEST_ASSERT_NULL(ciUtils_MergePatch(item, NULL));
-    item = ci_CreateString("item");
+    item = ci_createString("item");
     TEST_ASSERT_NULL(ciUtils_MergePatchCaseSensitive(item, NULL));
-    item = ci_CreateString("item");
+    item = ci_createString("item");
     /* these calls are actually valid */
     /* ciUtils_MergePatch(NULL, item); */
     /* ciUtils_MergePatchCaseSensitive(NULL, item);*/
@@ -67,7 +67,7 @@ static void cci_utils_functions_shouldnt_crash_with_null_pointers(void)
     ciUtils_SortObject(NULL);
     ciUtils_SortObjectCaseSensitive(NULL);
 
-    ci_Delete(item);
+    ci_delete(item);
 }
 
 int main(void)

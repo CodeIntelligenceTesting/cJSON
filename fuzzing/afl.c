@@ -113,7 +113,7 @@ int main(int argc, char** argv)
         status = EXIT_FAILURE;
         goto cleanup;
     }
-    item = ci_Parse(ci + 2);
+    item = ci_parse(ci + 2);
     if (item == NULL)
     {
         goto cleanup;
@@ -130,18 +130,18 @@ int main(int argc, char** argv)
         if (ci[0] == 'b')
         {
             /* buffered printing */
-            printed_ci = ci_PrintBuffered(item, 1, do_format);
+            printed_ci = ci_printBuffered(item, 1, do_format);
         }
         else
         {
             /* unbuffered printing */
             if (do_format)
             {
-                printed_ci = ci_Print(item);
+                printed_ci = ci_print(item);
             }
             else
             {
-                printed_ci = ci_PrintUnformatted(item);
+                printed_ci = ci_printUnformatted(item);
             }
         }
         if (printed_ci == NULL)
@@ -155,7 +155,7 @@ int main(int argc, char** argv)
 cleanup:
     if (item != NULL)
     {
-        ci_Delete(item);
+        ci_delete(item);
         item = NULL;
     }
     if (ci != NULL)

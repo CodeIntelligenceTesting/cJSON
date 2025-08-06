@@ -48,16 +48,16 @@ CI_PUBLIC(int) ciUtils_ApplyPatchesCaseSensitive(ci * const object, const ci * c
 // Note that ApplyPatches is NOT atomic on failure. To implement an atomic ApplyPatches, use:
 //int ciUtils_AtomicApplyPatches(ci **object, ci *patches)
 //{
-//    ci *modme = ci_Duplicate(*object, 1);
+//    ci *modme = ci_duplicate(*object, 1);
 //    int error = ciUtils_ApplyPatches(modme, patches);
 //    if (!error)
 //    {
-//        ci_Delete(*object);
+//        ci_delete(*object);
 //        *object = modme;
 //    }
 //    else
 //    {
-//        ci_Delete(modme);
+//        ci_delete(modme);
 //    }
 //
 //    return error;

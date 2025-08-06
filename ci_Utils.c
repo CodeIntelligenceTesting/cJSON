@@ -218,7 +218,7 @@ CI_PUBLIC(char *) ciUtils_FindPointerFromObjectTo(const ci * const object, const
         /* found the target? */
         if (target_pointer != NULL)
         {
-            if (ci_IsArray(object))
+            if (ci_isArray(object))
             {
                 /* reserve enough memory for a 64 bit integer + '/' and '\0' */
                 unsigned char *full_pointer = (unsigned char*)ci_malloc(strlen((char*)target_pointer) + 20 + sizeof("/"));
@@ -237,7 +237,7 @@ CI_PUBLIC(char *) ciUtils_FindPointerFromObjectTo(const ci * const object, const
                 return (char*)full_pointer;
             }
 
-            if (ci_IsObject(object))
+            if (ci_isObject(object))
             {
                 unsigned char *full_pointer = (unsigned char*)ci_malloc(strlen((char*)target_pointer) + pointer_encoded_length((unsigned char*)current_child->string) + 2);
                 full_pointer[0] = '/';
@@ -258,7 +258,7 @@ CI_PUBLIC(char *) ciUtils_FindPointerFromObjectTo(const ci * const object, const
     return NULL;
 }
 
-/* non broken version of ci_GetArrayItem */
+/* non broken version of ci_getArrayItem */
 static ci *get_array_item(const ci *array, size_t item)
 {
     ci *child = array ? array->child : NULL;
@@ -311,7 +311,7 @@ static ci *get_item_from_pointer(ci * const object, const char * pointer, const 
     while ((pointer[0] == '/') && (current_element != NULL))
     {
         pointer++;
-        if (ci_IsArray(current_element))
+        if (ci_isArray(current_element))
         {
             size_t index = 0;
             if (!decode_array_index_from_pointer((const unsigned char*)pointer, &index))
@@ -321,7 +321,7 @@ static ci *get_item_from_pointer(ci * const object, const char * pointer, const 
 
             current_element = get_array_item(current_element, index);
         }
-        else if (ci_IsObject(current_element))
+        else if (ci_isObject(current_element))
         {
             current_element = current_element->child;
             /* GetObjectItem. */
@@ -389,7 +389,7 @@ static void decode_pointer_inplace(unsigned char *string)
     decoded_string[0] = '\0';
 }
 
-/* non-broken ci_DetachItemFromArray */
+/* non-broken ci_detachItemFromArray */
 static ci *detach_item_from_array(ci *array, size_t which)
 {
     ci *c = array->child;
@@ -452,7 +452,7 @@ static ci *detach_path(ci *object, const unsigned char *path, const ci_bool case
     parent = get_item_from_pointer(object, (char*)parent_pointer, case_sensitive);
     decode_pointer_inplace(child_pointer);
 
-    if (ci_IsArray(parent))
+    if (ci_isArray(parent))
     {
         size_t index = 0;
         if (!decode_array_index_from_pointer(child_pointer, &index))
@@ -461,9 +461,9 @@ static ci *detach_path(ci *object, const unsigned char *path, const ci_bool case
         }
         detached_item = detach_item_from_array(parent, index);
     }
-    else if (ci_IsObject(parent))
+    else if (ci_isObject(parent))
     {
-        detached_item = ci_DetachItemFromObject(parent, (char*)child_pointer);
+        detached_item = ci_detachItemFromObject(parent, (char*)child_pointer);
     }
     else
     {
@@ -689,7 +689,7 @@ static ci_bool compare_ci(ci *a, ci *b, const ci_bool case_sensitive)
     return true;
 }
 
-/* non broken version of ci_InsertItemInArray */
+/* non broken version of ci_insertItemInArray */
 static ci_bool insert_item_in_array(ci *array, size_t which, ci *newitem)
 {
     ci *child = array->child;
@@ -705,7 +705,7 @@ static ci_bool insert_item_in_array(ci *array, size_t which, ci *newitem)
     }
     if (child == NULL)
     {
-        ci_AddItemToArray(array, newitem);
+        ci_addItemToArray(array, newitem);
         return 1;
     }
 
@@ -731,10 +731,10 @@ static ci *get_object_item(const ci * const object, const char* name, const ci_b
 {
     if (case_sensitive)
     {
-        return ci_GetObjectItemCaseSensitive(object, name);
+        return ci_getObjectItemCaseSensitive(object, name);
     }
 
-    return ci_GetObjectItem(object, name);
+    return ci_getObjectItem(object, name);
 }
 
 enum patch_operation { INVALID, ADD, REMOVE, REPLACE, MOVE, COPY, TEST };
@@ -742,7 +742,7 @@ enum patch_operation { INVALID, ADD, REMOVE, REPLACE, MOVE, COPY, TEST };
 static enum patch_operation decode_patch_operation(const ci * const patch, const ci_bool case_sensitive)
 {
     ci *operation = get_object_item(patch, "op", case_sensitive);
-    if (!ci_IsString(operation))
+    if (!ci_isString(operation))
     {
         return INVALID;
     }
@@ -798,7 +798,7 @@ static void overwrite_item(ci * const root, const ci replacement)
     }
     if (root->child != NULL)
     {
-        ci_Delete(root->child);
+        ci_delete(root->child);
     }
 
     memcpy(root, &replacement, sizeof(ci));
@@ -815,7 +815,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
     int status = 0;
 
     path = get_object_item(patch, "path", case_sensitive);
-    if (!ci_IsString(path))
+    if (!ci_isString(path))
     {
         /* malformed patch. */
         status = 2;
@@ -858,7 +858,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
                 goto cleanup;
             }
 
-            value = ci_Duplicate(value, 1);
+            value = ci_duplicate(value, 1);
             if (value == NULL)
             {
                 /* out of memory for add/replace. */
@@ -893,7 +893,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
             status = 13;
             goto cleanup;
         }
-        ci_Delete(old_item);
+        ci_delete(old_item);
         if (opcode == REMOVE)
         {
             /* For Remove, this job is done. */
@@ -929,7 +929,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
         }
         if (opcode == COPY)
         {
-            value = ci_Duplicate(value, 1);
+            value = ci_duplicate(value, 1);
         }
         if (value == NULL)
         {
@@ -947,7 +947,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
             status = 7;
             goto cleanup;
         }
-        value = ci_Duplicate(value, 1);
+        value = ci_duplicate(value, 1);
         if (value == NULL)
         {
             /* out of memory for add/replace. */
@@ -978,11 +978,11 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
         status = 9;
         goto cleanup;
     }
-    else if (ci_IsArray(parent))
+    else if (ci_isArray(parent))
     {
         if (strcmp((char*)child_pointer, "-") == 0)
         {
-            ci_AddItemToArray(parent, value);
+            ci_addItemToArray(parent, value);
             value = NULL;
         }
         else
@@ -1002,17 +1002,17 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
             value = NULL;
         }
     }
-    else if (ci_IsObject(parent))
+    else if (ci_isObject(parent))
     {
         if (case_sensitive)
         {
-            ci_DeleteItemFromObjectCaseSensitive(parent, (char*)child_pointer);
+            ci_deleteItemFromObjectCaseSensitive(parent, (char*)child_pointer);
         }
         else
         {
-            ci_DeleteItemFromObject(parent, (char*)child_pointer);
+            ci_deleteItemFromObject(parent, (char*)child_pointer);
         }
-        ci_AddItemToObject(parent, (char*)child_pointer, value);
+        ci_addItemToObject(parent, (char*)child_pointer, value);
         value = NULL;
     }
     else /* parent is not an object */
@@ -1025,7 +1025,7 @@ static int apply_patch(ci *object, const ci *patch, const ci_bool case_sensitive
 cleanup:
     if (value != NULL)
     {
-        ci_Delete(value);
+        ci_delete(value);
     }
     if (parent_pointer != NULL)
     {
@@ -1040,7 +1040,7 @@ CI_PUBLIC(int) ciUtils_ApplyPatches(ci * const object, const ci * const patches)
     const ci *current_patch = NULL;
     int status = 0;
 
-    if (!ci_IsArray(patches))
+    if (!ci_isArray(patches))
     {
         /* malformed patches. */
         return 1;
@@ -1069,7 +1069,7 @@ CI_PUBLIC(int) ciUtils_ApplyPatchesCaseSensitive(ci * const object, const ci * c
     const ci *current_patch = NULL;
     int status = 0;
 
-    if (!ci_IsArray(patches))
+    if (!ci_isArray(patches))
     {
         /* malformed patches. */
         return 1;
@@ -1102,16 +1102,16 @@ static void compose_patch(ci * const patches, const unsigned char * const operat
         return;
     }
 
-    patch = ci_CreateObject();
+    patch = ci_createObject();
     if (patch == NULL)
     {
         return;
     }
-    ci_AddItemToObject(patch, "op", ci_CreateString((const char*)operation));
+    ci_addItemToObject(patch, "op", ci_createString((const char*)operation));
 
     if (suffix == NULL)
     {
-        ci_AddItemToObject(patch, "path", ci_CreateString((const char*)path));
+        ci_addItemToObject(patch, "path", ci_createString((const char*)path));
     }
     else
     {
@@ -1122,15 +1122,15 @@ static void compose_patch(ci * const patches, const unsigned char * const operat
         sprintf((char*)full_path, "%s/", (const char*)path);
         encode_string_as_pointer(full_path + path_length + 1, suffix);
 
-        ci_AddItemToObject(patch, "path", ci_CreateString((const char*)full_path));
+        ci_addItemToObject(patch, "path", ci_createString((const char*)full_path));
         ci_free(full_path);
     }
 
     if (value != NULL)
     {
-        ci_AddItemToObject(patch, "value", ci_Duplicate(value, 1));
+        ci_addItemToObject(patch, "value", ci_duplicate(value, 1));
     }
-    ci_AddItemToArray(patches, patch);
+    ci_addItemToArray(patches, patch);
 }
 
 CI_PUBLIC(void) ciUtils_AddPatchToArray(ci * const array, const char * const operation, const char * const path, const ci * const value)
@@ -1287,7 +1287,7 @@ CI_PUBLIC(ci *) ciUtils_GeneratePatches(ci * const from, ci * const to)
         return NULL;
     }
 
-    patches = ci_CreateArray();
+    patches = ci_createArray();
     create_patches(patches, (const unsigned char*)"", from, to, false);
 
     return patches;
@@ -1302,7 +1302,7 @@ CI_PUBLIC(ci *) ciUtils_GeneratePatchesCaseSensitive(ci * const from, ci * const
         return NULL;
     }
 
-    patches = ci_CreateArray();
+    patches = ci_createArray();
     create_patches(patches, (const unsigned char*)"", from, to, true);
 
     return patches;
@@ -1322,32 +1322,32 @@ static ci *merge_patch(ci *target, const ci * const patch, const ci_bool case_se
 {
     ci *patch_child = NULL;
 
-    if (!ci_IsObject(patch))
+    if (!ci_isObject(patch))
     {
         /* scalar value, array or NULL, just duplicate */
-        ci_Delete(target);
-        return ci_Duplicate(patch, 1);
+        ci_delete(target);
+        return ci_duplicate(patch, 1);
     }
 
-    if (!ci_IsObject(target))
+    if (!ci_isObject(target))
     {
-        ci_Delete(target);
-        target = ci_CreateObject();
+        ci_delete(target);
+        target = ci_createObject();
     }
 
     patch_child = patch->child;
     while (patch_child != NULL)
     {
-        if (ci_IsNull(patch_child))
+        if (ci_isNull(patch_child))
         {
             /* NULL is the indicator to remove a value, see RFC7396 */
             if (case_sensitive)
             {
-                ci_DeleteItemFromObjectCaseSensitive(target, patch_child->string);
+                ci_deleteItemFromObjectCaseSensitive(target, patch_child->string);
             }
             else
             {
-                ci_DeleteItemFromObject(target, patch_child->string);
+                ci_deleteItemFromObject(target, patch_child->string);
             }
         }
         else
@@ -1357,21 +1357,21 @@ static ci *merge_patch(ci *target, const ci * const patch, const ci_bool case_se
 
             if (case_sensitive)
             {
-                replace_me = ci_DetachItemFromObjectCaseSensitive(target, patch_child->string);
+                replace_me = ci_detachItemFromObjectCaseSensitive(target, patch_child->string);
             }
             else
             {
-                replace_me = ci_DetachItemFromObject(target, patch_child->string);
+                replace_me = ci_detachItemFromObject(target, patch_child->string);
             }
 
             replacement = merge_patch(replace_me, patch_child, case_sensitive);
             if (replacement == NULL)
             {
-                ci_Delete(target);
+                ci_delete(target);
                 return NULL;
             }
 
-            ci_AddItemToObject(target, patch_child->string, replacement);
+            ci_addItemToObject(target, patch_child->string, replacement);
         }
         patch_child = patch_child->next;
     }
@@ -1396,11 +1396,11 @@ static ci *generate_merge_patch(ci * const from, ci * const to, const ci_bool ca
     if (to == NULL)
     {
         /* patch to delete everything */
-        return ci_CreateNull();
+        return ci_createNull();
     }
-    if (!ci_IsObject(to) || !ci_IsObject(from))
+    if (!ci_isObject(to) || !ci_isObject(from))
     {
-        return ci_Duplicate(to, 1);
+        return ci_duplicate(to, 1);
     }
 
     sort_object(from, case_sensitive);
@@ -1408,7 +1408,7 @@ static ci *generate_merge_patch(ci * const from, ci * const to, const ci_bool ca
 
     from_child = from->child;
     to_child = to->child;
-    patch = ci_CreateObject();
+    patch = ci_createObject();
     if (patch == NULL)
     {
         return NULL;
@@ -1435,14 +1435,14 @@ static ci *generate_merge_patch(ci * const from, ci * const to, const ci_bool ca
         if (diff < 0)
         {
             /* from has a value that to doesn't have -> remove */
-            ci_AddItemToObject(patch, from_child->string, ci_CreateNull());
+            ci_addItemToObject(patch, from_child->string, ci_createNull());
 
             from_child = from_child->next;
         }
         else if (diff > 0)
         {
             /* to has a value that from doesn't have -> add to patch */
-            ci_AddItemToObject(patch, to_child->string, ci_Duplicate(to_child, 1));
+            ci_addItemToObject(patch, to_child->string, ci_duplicate(to_child, 1));
 
             to_child = to_child->next;
         }
@@ -1452,7 +1452,7 @@ static ci *generate_merge_patch(ci * const from, ci * const to, const ci_bool ca
             if (!compare_ci(from_child, to_child, case_sensitive))
             {
                 /* not identical --> generate a patch */
-                ci_AddItemToObject(patch, to_child->string, ciUtils_GenerateMergePatch(from_child, to_child));
+                ci_addItemToObject(patch, to_child->string, ciUtils_GenerateMergePatch(from_child, to_child));
             }
 
             /* next key in the object */
@@ -1463,7 +1463,7 @@ static ci *generate_merge_patch(ci * const from, ci * const to, const ci_bool ca
     if (patch->child == NULL)
     {
         /* no patch generated */
-        ci_Delete(patch);
+        ci_delete(patch);
         return NULL;
     }
 

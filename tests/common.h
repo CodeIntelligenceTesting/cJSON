@@ -29,7 +29,7 @@ void reset(ci *item);
 void reset(ci *item) {
     if ((item != NULL) && (item->child != NULL))
     {
-        ci_Delete(item->child);
+        ci_delete(item->child);
     }
     if ((item->valuestring != NULL) && !(item->type & ci_IsReference))
     {

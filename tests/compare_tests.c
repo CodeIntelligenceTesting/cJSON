@@ -30,23 +30,23 @@ static ci_bool compare_from_string(const char * const a, const char * const b, c
     ci *b_ci = NULL;
     ci_bool result = false;
 
-    a_ci = ci_Parse(a);
+    a_ci = ci_parse(a);
     TEST_ASSERT_NOT_NULL_MESSAGE(a_ci, "Failed to parse a.");
-    b_ci = ci_Parse(b);
+    b_ci = ci_parse(b);
     TEST_ASSERT_NOT_NULL_MESSAGE(b_ci, "Failed to parse b.");
 
-    result = ci_Compare(a_ci, b_ci, case_sensitive);
+    result = ci_compare(a_ci, b_ci, case_sensitive);
 
-    ci_Delete(a_ci);
-    ci_Delete(b_ci);
+    ci_delete(a_ci);
+    ci_delete(b_ci);
 
     return result;
 }
 
 static void cci_compare_should_compare_null_pointer_as_not_equal(void)
 {
-    TEST_ASSERT_FALSE(ci_Compare(NULL, NULL, true));
-    TEST_ASSERT_FALSE(ci_Compare(NULL, NULL, false));
+    TEST_ASSERT_FALSE(ci_compare(NULL, NULL, true));
+    TEST_ASSERT_FALSE(ci_compare(NULL, NULL, false));
 }
 
 static void cci_compare_should_compare_invalid_as_not_equal(void)
@@ -54,8 +54,8 @@ static void cci_compare_should_compare_invalid_as_not_equal(void)
     ci invalid[1];
     memset(invalid, '\0', sizeof(invalid));
 
-    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, false));
-    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, true));
+    TEST_ASSERT_FALSE(ci_compare(invalid, invalid, false));
+    TEST_ASSERT_FALSE(ci_compare(invalid, invalid, true));
 }
 
 static void cci_compare_should_compare_numbers(void)
@@ -105,8 +105,8 @@ static void cci_compare_should_not_accept_invalid_types(void)
 
     invalid->type = ci_Number | ci_String;
 
-    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, true));
-    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, false));
+    TEST_ASSERT_FALSE(ci_compare(invalid, invalid, true));
+    TEST_ASSERT_FALSE(ci_compare(invalid, invalid, false));
 }
 
 static void cci_compare_should_compare_strings(void)
@@ -123,19 +123,19 @@ static void cci_compare_should_compare_raw(void)
     ci *raw1 = NULL;
     ci *raw2 = NULL;
 
-    raw1 = ci_Parse("\"[true, false]\"");
+    raw1 = ci_parse("\"[true, false]\"");
     TEST_ASSERT_NOT_NULL(raw1);
-    raw2 = ci_Parse("\"[true, false]\"");
+    raw2 = ci_parse("\"[true, false]\"");
     TEST_ASSERT_NOT_NULL(raw2);
 
     raw1->type = ci_Raw;
     raw2->type = ci_Raw;
 
-    TEST_ASSERT_TRUE(ci_Compare(raw1, raw2, true));
-    TEST_ASSERT_TRUE(ci_Compare(raw1, raw2, false));
+    TEST_ASSERT_TRUE(ci_compare(raw1, raw2, true));
+    TEST_ASSERT_TRUE(ci_compare(raw1, raw2, false));
 
-    ci_Delete(raw1);
-    ci_Delete(raw2);
+    ci_delete(raw1);
+    ci_delete(raw2);
 }
 
 static void cci_compare_should_compare_arrays(void)

@@ -91,14 +91,14 @@ typedef struct {
 } error;
 static error global_error = { NULL, 0 };
 
-CI_PUBLIC(const char *) ci_GetErrorPtr(void)
+CI_PUBLIC(const char *) ci_getErrorPtr(void)
 {
     return (const char*) (global_error.ci + global_error.position);
 }
 
-CI_PUBLIC(char *) ci_GetStringValue(const ci * const item)
+CI_PUBLIC(char *) ci_getStringValue(const ci * const item)
 {
-    if (!ci_IsString(item))
+    if (!ci_isString(item))
     {
         return NULL;
     }
@@ -106,9 +106,9 @@ CI_PUBLIC(char *) ci_GetStringValue(const ci * const item)
     return item->valuestring;
 }
 
-CI_PUBLIC(double) ci_GetNumberValue(const ci * const item)
+CI_PUBLIC(double) ci_getNumberValue(const ci * const item)
 {
-    if (!ci_IsNumber(item))
+    if (!ci_isNumber(item))
     {
         return (double) NAN;
     }
@@ -206,7 +206,7 @@ static unsigned char* ci_strdup(const unsigned char* string, const internal_hook
     return copy;
 }
 
-CI_PUBLIC(void) ci_InitHooks(ci_Hooks* hooks)
+CI_PUBLIC(void) ci_initHooks(ci_Hooks* hooks)
 {
     if (hooks == NULL)
     {
@@ -250,7 +250,7 @@ static ci *ci_New_Item(const internal_hooks * const hooks)
 }
 
 /* Delete a ci structure. */
-CI_PUBLIC(void) ci_Delete(ci *item)
+CI_PUBLIC(void) ci_delete(ci *item)
 {
     ci *next = NULL;
     while (item != NULL)
@@ -258,7 +258,7 @@ CI_PUBLIC(void) ci_Delete(ci *item)
         next = item->next;
         if (!(item->type & ci_IsReference) && (item->child != NULL))
         {
-            ci_Delete(item->child);
+            ci_delete(item->child);
         }
         if (!(item->type & ci_IsReference) && (item->valuestring != NULL))
         {
@@ -380,8 +380,8 @@ loop_end:
     return true;
 }
 
-/* don't ask me, but the original ci_SetNumberValue returns an integer or double */
-CI_PUBLIC(double) ci_SetNumberHelper(ci *object, double number)
+/* don't ask me, but the original ci_setNumberValue returns an integer or double */
+CI_PUBLIC(double) ci_setNumberHelper(ci *object, double number)
 {
     if (number >= INT_MAX)
     {
@@ -399,8 +399,8 @@ CI_PUBLIC(double) ci_SetNumberHelper(ci *object, double number)
     return object->valuedouble = number;
 }
 
-/* Note: when passing a NULL valuestring, ci_SetValuestring treats this as an error and return NULL */
-CI_PUBLIC(char*) ci_SetValuestring(ci *object, const char *valuestring)
+/* Note: when passing a NULL valuestring, ci_setValuestring treats this as an error and return NULL */
+CI_PUBLIC(char*) ci_setValuestring(ci *object, const char *valuestring)
 {
     char *copy = NULL;
     size_t v1_len;
@@ -1096,7 +1096,7 @@ static parse_buffer *skip_utf8_bom(parse_buffer * const buffer)
     return buffer;
 }
 
-CI_PUBLIC(ci *) ci_ParseWithOpts(const char *value, const char **return_parse_end, ci_bool require_null_terminated)
+CI_PUBLIC(ci *) ci_parseWithOpts(const char *value, const char **return_parse_end, ci_bool require_null_terminated)
 {
     size_t buffer_length;
 
@@ -1108,11 +1108,11 @@ CI_PUBLIC(ci *) ci_ParseWithOpts(const char *value, const char **return_parse_en
     /* Adding null character size due to require_null_terminated. */
     buffer_length = strlen(value) + sizeof("");
 
-    return ci_ParseWithLengthOpts(value, buffer_length, return_parse_end, require_null_terminated);
+    return ci_parseWithLengthOpts(value, buffer_length, return_parse_end, require_null_terminated);
 }
 
 /* Parse an object - create a new root, and populate. */
-CI_PUBLIC(ci *) ci_ParseWithLengthOpts(const char *value, size_t buffer_length, const char **return_parse_end, ci_bool require_null_terminated)
+CI_PUBLIC(ci *) ci_parseWithLengthOpts(const char *value, size_t buffer_length, const char **return_parse_end, ci_bool require_null_terminated)
 {
     parse_buffer buffer = { 0, 0, 0, 0, { 0, 0, 0 } };
     ci *item = NULL;
@@ -1162,7 +1162,7 @@ CI_PUBLIC(ci *) ci_ParseWithLengthOpts(const char *value, size_t buffer_length, 
 fail:
     if (item != NULL)
     {
-        ci_Delete(item);
+        ci_delete(item);
     }
 
     if (value != NULL)
@@ -1191,15 +1191,15 @@ fail:
     return NULL;
 }
 
-/* Default options for ci_Parse */
-CI_PUBLIC(ci *) ci_Parse(const char *value)
+/* Default options for ci_parse */
+CI_PUBLIC(ci *) ci_parse(const char *value)
 {
-    return ci_ParseWithOpts(value, 0, 0);
+    return ci_parseWithOpts(value, 0, 0);
 }
 
-CI_PUBLIC(ci *) ci_ParseWithLength(const char *value, size_t buffer_length)
+CI_PUBLIC(ci *) ci_parseWithLength(const char *value, size_t buffer_length)
 {
-    return ci_ParseWithLengthOpts(value, buffer_length, 0, 0);
+    return ci_parseWithLengthOpts(value, buffer_length, 0, 0);
 }
 
 #define cci_min(a, b) (((a) < (b)) ? (a) : (b))
@@ -1272,17 +1272,17 @@ fail:
 }
 
 /* Render a ci item/entity/structure to text. */
-CI_PUBLIC(char *) ci_Print(const ci *item)
+CI_PUBLIC(char *) ci_print(const ci *item)
 {
     return (char*)print(item, true, &global_hooks);
 }
 
-CI_PUBLIC(char *) ci_PrintUnformatted(const ci *item)
+CI_PUBLIC(char *) ci_printUnformatted(const ci *item)
 {
     return (char*)print(item, false, &global_hooks);
 }
 
-CI_PUBLIC(char *) ci_PrintBuffered(const ci *item, int prebuffer, ci_bool fmt)
+CI_PUBLIC(char *) ci_printBuffered(const ci *item, int prebuffer, ci_bool fmt)
 {
     printbuffer p = { 0, 0, 0, 0, 0, 0, { 0, 0, 0 } };
 
@@ -1313,7 +1313,7 @@ CI_PUBLIC(char *) ci_PrintBuffered(const ci *item, int prebuffer, ci_bool fmt)
     return (char*)p.buffer;
 }
 
-CI_PUBLIC(ci_bool) ci_PrintPreallocated(ci *item, char *buffer, const int length, const ci_bool format)
+CI_PUBLIC(ci_bool) ci_printPreallocated(ci *item, char *buffer, const int length, const ci_bool format)
 {
     printbuffer p = { 0, 0, 0, 0, 0, 0, { 0, 0, 0 } };
 
@@ -1553,7 +1553,7 @@ success:
 fail:
     if (head != NULL)
     {
-        ci_Delete(head);
+        ci_delete(head);
     }
 
     return false;
@@ -1733,7 +1733,7 @@ success:
 fail:
     if (head != NULL)
     {
-        ci_Delete(head);
+        ci_delete(head);
     }
 
     return false;
@@ -1854,7 +1854,7 @@ static ci_bool print_object(const ci * const item, printbuffer * const output_bu
 }
 
 /* Get Array size/item / object item. */
-CI_PUBLIC(int) ci_GetArraySize(const ci *array)
+CI_PUBLIC(int) ci_getArraySize(const ci *array)
 {
     ci *child = NULL;
     size_t size = 0;
@@ -1896,7 +1896,7 @@ static ci* get_array_item(const ci *array, size_t index)
     return current_child;
 }
 
-CI_PUBLIC(ci *) ci_GetArrayItem(const ci *array, int index)
+CI_PUBLIC(ci *) ci_getArrayItem(const ci *array, int index)
 {
     if (index < 0)
     {
@@ -1938,19 +1938,19 @@ static ci *get_object_item(const ci * const object, const char * const name, con
     return current_element;
 }
 
-CI_PUBLIC(ci *) ci_GetObjectItem(const ci * const object, const char * const string)
+CI_PUBLIC(ci *) ci_getObjectItem(const ci * const object, const char * const string)
 {
     return get_object_item(object, string, false);
 }
 
-CI_PUBLIC(ci *) ci_GetObjectItemCaseSensitive(const ci * const object, const char * const string)
+CI_PUBLIC(ci *) ci_getObjectItemCaseSensitive(const ci * const object, const char * const string)
 {
     return get_object_item(object, string, true);
 }
 
 CI_PUBLIC(ci_bool) ci_HasObjectItem(const ci *object, const char *string)
 {
-    return ci_GetObjectItem(object, string) ? 1 : 0;
+    return ci_getObjectItem(object, string) ? 1 : 0;
 }
 
 /* Utility for array list handling. */
@@ -2016,7 +2016,7 @@ static ci_bool add_item_to_array(ci *array, ci *item)
 }
 
 /* Add item to array/object. */
-CI_PUBLIC(ci_bool) ci_AddItemToArray(ci *array, ci *item)
+CI_PUBLIC(ci_bool) ci_addItemToArray(ci *array, ci *item)
 {
     return add_item_to_array(array, item);
 }
@@ -2074,18 +2074,18 @@ static ci_bool add_item_to_object(ci * const object, const char * const string, 
     return add_item_to_array(object, item);
 }
 
-CI_PUBLIC(ci_bool) ci_AddItemToObject(ci *object, const char *string, ci *item)
+CI_PUBLIC(ci_bool) ci_addItemToObject(ci *object, const char *string, ci *item)
 {
     return add_item_to_object(object, string, item, &global_hooks, false);
 }
 
 /* Add an item to an object with constant string as key */
-CI_PUBLIC(ci_bool) ci_AddItemToObjectCS(ci *object, const char *string, ci *item)
+CI_PUBLIC(ci_bool) ci_addItemToObjectCS(ci *object, const char *string, ci *item)
 {
     return add_item_to_object(object, string, item, &global_hooks, true);
 }
 
-CI_PUBLIC(ci_bool) ci_AddItemReferenceToArray(ci *array, ci *item)
+CI_PUBLIC(ci_bool) ci_addItemReferenceToArray(ci *array, ci *item)
 {
     if (array == NULL)
     {
@@ -2095,7 +2095,7 @@ CI_PUBLIC(ci_bool) ci_AddItemReferenceToArray(ci *array, ci *item)
     return add_item_to_array(array, create_reference(item, &global_hooks));
 }
 
-CI_PUBLIC(ci_bool) ci_AddItemReferenceToObject(ci *object, const char *string, ci *item)
+CI_PUBLIC(ci_bool) ci_addItemReferenceToObject(ci *object, const char *string, ci *item)
 {
     if ((object == NULL) || (string == NULL))
     {
@@ -2105,115 +2105,115 @@ CI_PUBLIC(ci_bool) ci_AddItemReferenceToObject(ci *object, const char *string, c
     return add_item_to_object(object, string, create_reference(item, &global_hooks), &global_hooks, false);
 }
 
-CI_PUBLIC(ci*) ci_AddNullToObject(ci * const object, const char * const name)
+CI_PUBLIC(ci*) ci_addNullToObject(ci * const object, const char * const name)
 {
-    ci *null = ci_CreateNull();
+    ci *null = ci_createNull();
     if (add_item_to_object(object, name, null, &global_hooks, false))
     {
         return null;
     }
 
-    ci_Delete(null);
+    ci_delete(null);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddTrueToObject(ci * const object, const char * const name)
+CI_PUBLIC(ci*) ci_addTrueToObject(ci * const object, const char * const name)
 {
-    ci *true_item = ci_CreateTrue();
+    ci *true_item = ci_createTrue();
     if (add_item_to_object(object, name, true_item, &global_hooks, false))
     {
         return true_item;
     }
 
-    ci_Delete(true_item);
+    ci_delete(true_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddFalseToObject(ci * const object, const char * const name)
+CI_PUBLIC(ci*) ci_addFalseToObject(ci * const object, const char * const name)
 {
-    ci *false_item = ci_CreateFalse();
+    ci *false_item = ci_createFalse();
     if (add_item_to_object(object, name, false_item, &global_hooks, false))
     {
         return false_item;
     }
 
-    ci_Delete(false_item);
+    ci_delete(false_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddBoolToObject(ci * const object, const char * const name, const ci_bool boolean)
+CI_PUBLIC(ci*) ci_addBoolToObject(ci * const object, const char * const name, const ci_bool boolean)
 {
-    ci *bool_item = ci_CreateBool(boolean);
+    ci *bool_item = ci_createBool(boolean);
     if (add_item_to_object(object, name, bool_item, &global_hooks, false))
     {
         return bool_item;
     }
 
-    ci_Delete(bool_item);
+    ci_delete(bool_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddNumberToObject(ci * const object, const char * const name, const double number)
+CI_PUBLIC(ci*) ci_addNumberToObject(ci * const object, const char * const name, const double number)
 {
-    ci *number_item = ci_CreateNumber(number);
+    ci *number_item = ci_createNumber(number);
     if (add_item_to_object(object, name, number_item, &global_hooks, false))
     {
         return number_item;
     }
 
-    ci_Delete(number_item);
+    ci_delete(number_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddStringToObject(ci * const object, const char * const name, const char * const string)
+CI_PUBLIC(ci*) ci_addStringToObject(ci * const object, const char * const name, const char * const string)
 {
-    ci *string_item = ci_CreateString(string);
+    ci *string_item = ci_createString(string);
     if (add_item_to_object(object, name, string_item, &global_hooks, false))
     {
         return string_item;
     }
 
-    ci_Delete(string_item);
+    ci_delete(string_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddRawToObject(ci * const object, const char * const name, const char * const raw)
+CI_PUBLIC(ci*) ci_addRawToObject(ci * const object, const char * const name, const char * const raw)
 {
-    ci *raw_item = ci_CreateRaw(raw);
+    ci *raw_item = ci_createRaw(raw);
     if (add_item_to_object(object, name, raw_item, &global_hooks, false))
     {
         return raw_item;
     }
 
-    ci_Delete(raw_item);
+    ci_delete(raw_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddObjectToObject(ci * const object, const char * const name)
+CI_PUBLIC(ci*) ci_addObjectToObject(ci * const object, const char * const name)
 {
-    ci *object_item = ci_CreateObject();
+    ci *object_item = ci_createObject();
     if (add_item_to_object(object, name, object_item, &global_hooks, false))
     {
         return object_item;
     }
 
-    ci_Delete(object_item);
+    ci_delete(object_item);
     return NULL;
 }
 
-CI_PUBLIC(ci*) ci_AddArrayToObject(ci * const object, const char * const name)
+CI_PUBLIC(ci*) ci_addArrayToObject(ci * const object, const char * const name)
 {
-    ci *array = ci_CreateArray();
+    ci *array = ci_createArray();
     if (add_item_to_object(object, name, array, &global_hooks, false))
     {
         return array;
     }
 
-    ci_Delete(array);
+    ci_delete(array);
     return NULL;
 }
 
-CI_PUBLIC(ci *) ci_DetachItemViaPointer(ci *parent, ci * const item)
+CI_PUBLIC(ci *) ci_detachItemViaPointer(ci *parent, ci * const item)
 {
     if ((parent == NULL) || (item == NULL) || (item != parent->child && item->prev == NULL))
     {
@@ -2249,47 +2249,47 @@ CI_PUBLIC(ci *) ci_DetachItemViaPointer(ci *parent, ci * const item)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_DetachItemFromArray(ci *array, int which)
+CI_PUBLIC(ci *) ci_detachItemFromArray(ci *array, int which)
 {
     if (which < 0)
     {
         return NULL;
     }
 
-    return ci_DetachItemViaPointer(array, get_array_item(array, (size_t)which));
+    return ci_detachItemViaPointer(array, get_array_item(array, (size_t)which));
 }
 
-CI_PUBLIC(void) ci_DeleteItemFromArray(ci *array, int which)
+CI_PUBLIC(void) ci_deleteItemFromArray(ci *array, int which)
 {
-    ci_Delete(ci_DetachItemFromArray(array, which));
+    ci_delete(ci_detachItemFromArray(array, which));
 }
 
-CI_PUBLIC(ci *) ci_DetachItemFromObject(ci *object, const char *string)
+CI_PUBLIC(ci *) ci_detachItemFromObject(ci *object, const char *string)
 {
-    ci *to_detach = ci_GetObjectItem(object, string);
+    ci *to_detach = ci_getObjectItem(object, string);
 
-    return ci_DetachItemViaPointer(object, to_detach);
+    return ci_detachItemViaPointer(object, to_detach);
 }
 
-CI_PUBLIC(ci *) ci_DetachItemFromObjectCaseSensitive(ci *object, const char *string)
+CI_PUBLIC(ci *) ci_detachItemFromObjectCaseSensitive(ci *object, const char *string)
 {
-    ci *to_detach = ci_GetObjectItemCaseSensitive(object, string);
+    ci *to_detach = ci_getObjectItemCaseSensitive(object, string);
 
-    return ci_DetachItemViaPointer(object, to_detach);
+    return ci_detachItemViaPointer(object, to_detach);
 }
 
-CI_PUBLIC(void) ci_DeleteItemFromObject(ci *object, const char *string)
+CI_PUBLIC(void) ci_deleteItemFromObject(ci *object, const char *string)
 {
-    ci_Delete(ci_DetachItemFromObject(object, string));
+    ci_delete(ci_detachItemFromObject(object, string));
 }
 
-CI_PUBLIC(void) ci_DeleteItemFromObjectCaseSensitive(ci *object, const char *string)
+CI_PUBLIC(void) ci_deleteItemFromObjectCaseSensitive(ci *object, const char *string)
 {
-    ci_Delete(ci_DetachItemFromObjectCaseSensitive(object, string));
+    ci_delete(ci_detachItemFromObjectCaseSensitive(object, string));
 }
 
 /* Replace array/object items with new ones. */
-CI_PUBLIC(ci_bool) ci_InsertItemInArray(ci *array, int which, ci *newitem)
+CI_PUBLIC(ci_bool) ci_insertItemInArray(ci *array, int which, ci *newitem)
 {
     ci *after_inserted = NULL;
 
@@ -2323,7 +2323,7 @@ CI_PUBLIC(ci_bool) ci_InsertItemInArray(ci *array, int which, ci *newitem)
     return true;
 }
 
-CI_PUBLIC(ci_bool) ci_ReplaceItemViaPointer(ci * const parent, ci * const item, ci * replacement)
+CI_PUBLIC(ci_bool) ci_replaceItemViaPointer(ci * const parent, ci * const item, ci * replacement)
 {
     if ((parent == NULL) || (parent->child == NULL) || (replacement == NULL) || (item == NULL))
     {
@@ -2367,19 +2367,19 @@ CI_PUBLIC(ci_bool) ci_ReplaceItemViaPointer(ci * const parent, ci * const item, 
 
     item->next = NULL;
     item->prev = NULL;
-    ci_Delete(item);
+    ci_delete(item);
 
     return true;
 }
 
-CI_PUBLIC(ci_bool) ci_ReplaceItemInArray(ci *array, int which, ci *newitem)
+CI_PUBLIC(ci_bool) ci_replaceItemInArray(ci *array, int which, ci *newitem)
 {
     if (which < 0)
     {
         return false;
     }
 
-    return ci_ReplaceItemViaPointer(array, get_array_item(array, (size_t)which), newitem);
+    return ci_replaceItemViaPointer(array, get_array_item(array, (size_t)which), newitem);
 }
 
 static ci_bool replace_item_in_object(ci *object, const char *string, ci *replacement, ci_bool case_sensitive)
@@ -2402,21 +2402,21 @@ static ci_bool replace_item_in_object(ci *object, const char *string, ci *replac
 
     replacement->type &= ~ci_StringIsConst;
 
-    return ci_ReplaceItemViaPointer(object, get_object_item(object, string, case_sensitive), replacement);
+    return ci_replaceItemViaPointer(object, get_object_item(object, string, case_sensitive), replacement);
 }
 
-CI_PUBLIC(ci_bool) ci_ReplaceItemInObject(ci *object, const char *string, ci *newitem)
+CI_PUBLIC(ci_bool) ci_replaceItemInObject(ci *object, const char *string, ci *newitem)
 {
     return replace_item_in_object(object, string, newitem, false);
 }
 
-CI_PUBLIC(ci_bool) ci_ReplaceItemInObjectCaseSensitive(ci *object, const char *string, ci *newitem)
+CI_PUBLIC(ci_bool) ci_replaceItemInObjectCaseSensitive(ci *object, const char *string, ci *newitem)
 {
     return replace_item_in_object(object, string, newitem, true);
 }
 
 /* Create basic types: */
-CI_PUBLIC(ci *) ci_CreateNull(void)
+CI_PUBLIC(ci *) ci_createNull(void)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2427,7 +2427,7 @@ CI_PUBLIC(ci *) ci_CreateNull(void)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateTrue(void)
+CI_PUBLIC(ci *) ci_createTrue(void)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2438,7 +2438,7 @@ CI_PUBLIC(ci *) ci_CreateTrue(void)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateFalse(void)
+CI_PUBLIC(ci *) ci_createFalse(void)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2449,7 +2449,7 @@ CI_PUBLIC(ci *) ci_CreateFalse(void)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateBool(ci_bool boolean)
+CI_PUBLIC(ci *) ci_createBool(ci_bool boolean)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2460,7 +2460,7 @@ CI_PUBLIC(ci *) ci_CreateBool(ci_bool boolean)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateNumber(double num)
+CI_PUBLIC(ci *) ci_createNumber(double num)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2486,7 +2486,7 @@ CI_PUBLIC(ci *) ci_CreateNumber(double num)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateString(const char *string)
+CI_PUBLIC(ci *) ci_createString(const char *string)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2495,7 +2495,7 @@ CI_PUBLIC(ci *) ci_CreateString(const char *string)
         item->valuestring = (char*)ci_strdup((const unsigned char*)string, &global_hooks);
         if(!item->valuestring)
         {
-            ci_Delete(item);
+            ci_delete(item);
             return NULL;
         }
     }
@@ -2503,7 +2503,7 @@ CI_PUBLIC(ci *) ci_CreateString(const char *string)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateStringReference(const char *string)
+CI_PUBLIC(ci *) ci_createStringReference(const char *string)
 {
     ci *item = ci_New_Item(&global_hooks);
     if (item != NULL)
@@ -2515,7 +2515,7 @@ CI_PUBLIC(ci *) ci_CreateStringReference(const char *string)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateObjectReference(const ci *child)
+CI_PUBLIC(ci *) ci_createObjectReference(const ci *child)
 {
     ci *item = ci_New_Item(&global_hooks);
     if (item != NULL) {
@@ -2526,7 +2526,7 @@ CI_PUBLIC(ci *) ci_CreateObjectReference(const ci *child)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateArrayReference(const ci *child) {
+CI_PUBLIC(ci *) ci_createArrayReference(const ci *child) {
     ci *item = ci_New_Item(&global_hooks);
     if (item != NULL) {
         item->type = ci_Array | ci_IsReference;
@@ -2536,7 +2536,7 @@ CI_PUBLIC(ci *) ci_CreateArrayReference(const ci *child) {
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateRaw(const char *raw)
+CI_PUBLIC(ci *) ci_createRaw(const char *raw)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2545,7 +2545,7 @@ CI_PUBLIC(ci *) ci_CreateRaw(const char *raw)
         item->valuestring = (char*)ci_strdup((const unsigned char*)raw, &global_hooks);
         if(!item->valuestring)
         {
-            ci_Delete(item);
+            ci_delete(item);
             return NULL;
         }
     }
@@ -2553,7 +2553,7 @@ CI_PUBLIC(ci *) ci_CreateRaw(const char *raw)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateArray(void)
+CI_PUBLIC(ci *) ci_createArray(void)
 {
     ci *item = ci_New_Item(&global_hooks);
     if(item)
@@ -2564,7 +2564,7 @@ CI_PUBLIC(ci *) ci_CreateArray(void)
     return item;
 }
 
-CI_PUBLIC(ci *) ci_CreateObject(void)
+CI_PUBLIC(ci *) ci_createObject(void)
 {
     ci *item = ci_New_Item(&global_hooks);
     if (item)
@@ -2576,7 +2576,7 @@ CI_PUBLIC(ci *) ci_CreateObject(void)
 }
 
 /* Create Arrays: */
-CI_PUBLIC(ci *) ci_CreateIntArray(const int *numbers, int count)
+CI_PUBLIC(ci *) ci_createIntArray(const int *numbers, int count)
 {
     size_t i = 0;
     ci *n = NULL;
@@ -2588,14 +2588,14 @@ CI_PUBLIC(ci *) ci_CreateIntArray(const int *numbers, int count)
         return NULL;
     }
 
-    a = ci_CreateArray();
+    a = ci_createArray();
 
     for(i = 0; a && (i < (size_t)count); i++)
     {
-        n = ci_CreateNumber(numbers[i]);
+        n = ci_createNumber(numbers[i]);
         if (!n)
         {
-            ci_Delete(a);
+            ci_delete(a);
             return NULL;
         }
         if(!i)
@@ -2616,7 +2616,7 @@ CI_PUBLIC(ci *) ci_CreateIntArray(const int *numbers, int count)
     return a;
 }
 
-CI_PUBLIC(ci *) ci_CreateFloatArray(const float *numbers, int count)
+CI_PUBLIC(ci *) ci_createFloatArray(const float *numbers, int count)
 {
     size_t i = 0;
     ci *n = NULL;
@@ -2628,14 +2628,14 @@ CI_PUBLIC(ci *) ci_CreateFloatArray(const float *numbers, int count)
         return NULL;
     }
 
-    a = ci_CreateArray();
+    a = ci_createArray();
 
     for(i = 0; a && (i < (size_t)count); i++)
     {
-        n = ci_CreateNumber((double)numbers[i]);
+        n = ci_createNumber((double)numbers[i]);
         if(!n)
         {
-            ci_Delete(a);
+            ci_delete(a);
             return NULL;
         }
         if(!i)
@@ -2656,7 +2656,7 @@ CI_PUBLIC(ci *) ci_CreateFloatArray(const float *numbers, int count)
     return a;
 }
 
-CI_PUBLIC(ci *) ci_CreateDoubleArray(const double *numbers, int count)
+CI_PUBLIC(ci *) ci_createDoubleArray(const double *numbers, int count)
 {
     size_t i = 0;
     ci *n = NULL;
@@ -2668,14 +2668,14 @@ CI_PUBLIC(ci *) ci_CreateDoubleArray(const double *numbers, int count)
         return NULL;
     }
 
-    a = ci_CreateArray();
+    a = ci_createArray();
 
     for(i = 0; a && (i < (size_t)count); i++)
     {
-        n = ci_CreateNumber(numbers[i]);
+        n = ci_createNumber(numbers[i]);
         if(!n)
         {
-            ci_Delete(a);
+            ci_delete(a);
             return NULL;
         }
         if(!i)
@@ -2696,7 +2696,7 @@ CI_PUBLIC(ci *) ci_CreateDoubleArray(const double *numbers, int count)
     return a;
 }
 
-CI_PUBLIC(ci *) ci_CreateStringArray(const char *const *strings, int count)
+CI_PUBLIC(ci *) ci_createStringArray(const char *const *strings, int count)
 {
     size_t i = 0;
     ci *n = NULL;
@@ -2708,14 +2708,14 @@ CI_PUBLIC(ci *) ci_CreateStringArray(const char *const *strings, int count)
         return NULL;
     }
 
-    a = ci_CreateArray();
+    a = ci_createArray();
 
     for (i = 0; a && (i < (size_t)count); i++)
     {
-        n = ci_CreateString(strings[i]);
+        n = ci_createString(strings[i]);
         if(!n)
         {
-            ci_Delete(a);
+            ci_delete(a);
             return NULL;
         }
         if(!i)
@@ -2737,14 +2737,14 @@ CI_PUBLIC(ci *) ci_CreateStringArray(const char *const *strings, int count)
 }
 
 /* Duplication */
-ci * ci_Duplicate_rec(const ci *item, size_t depth, ci_bool recurse);
+ci * ci_duplicate_rec(const ci *item, size_t depth, ci_bool recurse);
 
-CI_PUBLIC(ci *) ci_Duplicate(const ci *item, ci_bool recurse)
+CI_PUBLIC(ci *) ci_duplicate(const ci *item, ci_bool recurse)
 {
-    return ci_Duplicate_rec(item, 0, recurse );
+    return ci_duplicate_rec(item, 0, recurse );
 }
 
-ci * ci_Duplicate_rec(const ci *item, size_t depth, ci_bool recurse)
+ci * ci_duplicate_rec(const ci *item, size_t depth, ci_bool recurse)
 {
     ci *newitem = NULL;
     ci *child = NULL;
@@ -2794,7 +2794,7 @@ ci * ci_Duplicate_rec(const ci *item, size_t depth, ci_bool recurse)
         if(depth >= CI_CIRCULAR_LIMIT) {
             goto fail;
         }
-        newchild = ci_Duplicate_rec(child, depth + 1, true); /* Duplicate (with recurse) each item in the ->next chain */
+        newchild = ci_duplicate_rec(child, depth + 1, true); /* Duplicate (with recurse) each item in the ->next chain */
         if (!newchild)
         {
             goto fail;
@@ -2824,7 +2824,7 @@ ci * ci_Duplicate_rec(const ci *item, size_t depth, ci_bool recurse)
 fail:
     if (newitem != NULL)
     {
-        ci_Delete(newitem);
+        ci_delete(newitem);
     }
 
     return NULL;
@@ -2879,7 +2879,7 @@ static void minify_string(char **input, char **output) {
     }
 }
 
-CI_PUBLIC(void) ci_Minify(char *ciJ)
+CI_PUBLIC(void) ci_minify(char *ciJ)
 {
     char *into = ciJ;
 
@@ -2927,7 +2927,7 @@ CI_PUBLIC(void) ci_Minify(char *ciJ)
     *into = '\0';
 }
 
-CI_PUBLIC(ci_bool) ci_IsInvalid(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isInvalid(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2937,7 +2937,7 @@ CI_PUBLIC(ci_bool) ci_IsInvalid(const ci * const item)
     return (item->type & 0xFF) == ci_Invalid;
 }
 
-CI_PUBLIC(ci_bool) ci_IsFalse(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isFalse(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2947,7 +2947,7 @@ CI_PUBLIC(ci_bool) ci_IsFalse(const ci * const item)
     return (item->type & 0xFF) == ci_False;
 }
 
-CI_PUBLIC(ci_bool) ci_IsTrue(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isTrue(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2958,7 +2958,7 @@ CI_PUBLIC(ci_bool) ci_IsTrue(const ci * const item)
 }
 
 
-CI_PUBLIC(ci_bool) ci_IsBool(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isBool(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2967,7 +2967,7 @@ CI_PUBLIC(ci_bool) ci_IsBool(const ci * const item)
 
     return (item->type & (ci_True | ci_False)) != 0;
 }
-CI_PUBLIC(ci_bool) ci_IsNull(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isNull(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2977,7 +2977,7 @@ CI_PUBLIC(ci_bool) ci_IsNull(const ci * const item)
     return (item->type & 0xFF) == ci_NULL;
 }
 
-CI_PUBLIC(ci_bool) ci_IsNumber(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isNumber(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2987,7 +2987,7 @@ CI_PUBLIC(ci_bool) ci_IsNumber(const ci * const item)
     return (item->type & 0xFF) == ci_Number;
 }
 
-CI_PUBLIC(ci_bool) ci_IsString(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isString(const ci * const item)
 {
     if (item == NULL)
     {
@@ -2997,7 +2997,7 @@ CI_PUBLIC(ci_bool) ci_IsString(const ci * const item)
     return (item->type & 0xFF) == ci_String;
 }
 
-CI_PUBLIC(ci_bool) ci_IsArray(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isArray(const ci * const item)
 {
     if (item == NULL)
     {
@@ -3007,7 +3007,7 @@ CI_PUBLIC(ci_bool) ci_IsArray(const ci * const item)
     return (item->type & 0xFF) == ci_Array;
 }
 
-CI_PUBLIC(ci_bool) ci_IsObject(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isObject(const ci * const item)
 {
     if (item == NULL)
     {
@@ -3017,7 +3017,7 @@ CI_PUBLIC(ci_bool) ci_IsObject(const ci * const item)
     return (item->type & 0xFF) == ci_Object;
 }
 
-CI_PUBLIC(ci_bool) ci_IsRaw(const ci * const item)
+CI_PUBLIC(ci_bool) ci_isRaw(const ci * const item)
 {
     if (item == NULL)
     {
@@ -3027,7 +3027,7 @@ CI_PUBLIC(ci_bool) ci_IsRaw(const ci * const item)
     return (item->type & 0xFF) == ci_Raw;
 }
 
-CI_PUBLIC(ci_bool) ci_Compare(const ci * const a, const ci * const b, const ci_bool case_sensitive)
+CI_PUBLIC(ci_bool) ci_compare(const ci * const a, const ci * const b, const ci_bool case_sensitive)
 {
     if ((a == NULL) || (b == NULL) || ((a->type & 0xFF) != (b->type & 0xFF)))
     {
@@ -3092,7 +3092,7 @@ CI_PUBLIC(ci_bool) ci_Compare(const ci * const a, const ci * const b, const ci_b
 
             for (; (a_element != NULL) && (b_element != NULL);)
             {
-                if (!ci_Compare(a_element, b_element, case_sensitive))
+                if (!ci_compare(a_element, b_element, case_sensitive))
                 {
                     return false;
                 }
@@ -3122,7 +3122,7 @@ CI_PUBLIC(ci_bool) ci_Compare(const ci * const a, const ci * const b, const ci_b
                     return false;
                 }
 
-                if (!ci_Compare(a_element, b_element, case_sensitive))
+                if (!ci_compare(a_element, b_element, case_sensitive))
                 {
                     return false;
                 }
@@ -3138,7 +3138,7 @@ CI_PUBLIC(ci_bool) ci_Compare(const ci * const a, const ci * const b, const ci_b
                     return false;
                 }
 
-                if (!ci_Compare(b_element, a_element, case_sensitive))
+                if (!ci_compare(b_element, a_element, case_sensitive))
                 {
                     return false;
                 }

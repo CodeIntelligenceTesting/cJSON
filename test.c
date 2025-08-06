@@ -50,7 +50,7 @@ static int print_preallocated(ci *root)
     size_t len_fail = 0;
 
     /* formatted print */
-    out = ci_Print(root);
+    out = ci_print(root);
 
     /* create buffer to succeed */
     /* the extra 5 bytes are because of inaccuracies when reserving memory */
@@ -72,12 +72,12 @@ static int print_preallocated(ci *root)
     }
 
     /* Print to buffer */
-    if (!ci_PrintPreallocated(root, buf, (int)len, 1)) {
-        printf("ci_PrintPreallocated failed!\n");
+    if (!ci_printPreallocated(root, buf, (int)len, 1)) {
+        printf("ci_printPreallocated failed!\n");
         if (strcmp(out, buf) != 0) {
-            printf("ci_PrintPreallocated not the same as ci_Print!\n");
-            printf("ci_Print result:\n%s\n", out);
-            printf("ci_PrintPreallocated result:\n%s\n", buf);
+            printf("ci_printPreallocated not the same as ci_print!\n");
+            printf("ci_print result:\n%s\n", out);
+            printf("ci_printPreallocated result:\n%s\n", buf);
         }
         free(out);
         free(buf_fail);
@@ -89,10 +89,10 @@ static int print_preallocated(ci *root)
     printf("%s\n", buf);
 
     /* force it to fail */
-    if (ci_PrintPreallocated(root, buf_fail, (int)len_fail, 1)) {
-        printf("ci_PrintPreallocated failed to show error with insufficient memory!\n");
-        printf("ci_Print result:\n%s\n", out);
-        printf("ci_PrintPreallocated result:\n%s\n", buf_fail);
+    if (ci_printPreallocated(root, buf_fail, (int)len_fail, 1)) {
+        printf("ci_printPreallocated failed to show error with insufficient memory!\n");
+        printf("ci_print result:\n%s\n", out);
+        printf("ci_printPreallocated result:\n%s\n", buf_fail);
         free(out);
         free(buf_fail);
         free(buf);
@@ -165,95 +165,95 @@ static void create_objects(void)
     /* Here we construct some CI standards, from the CI site. */
 
     /* Our "Video" datatype: */
-    root = ci_CreateObject();
-    ci_AddItemToObject(root, "name", ci_CreateString("Jack (\"Bee\") Nimble"));
-    ci_AddItemToObject(root, "format", fmt = ci_CreateObject());
-    ci_AddStringToObject(fmt, "type", "rect");
-    ci_AddNumberToObject(fmt, "width", 1920);
-    ci_AddNumberToObject(fmt, "height", 1080);
-    ci_AddFalseToObject (fmt, "interlace");
-    ci_AddNumberToObject(fmt, "frame rate", 24);
+    root = ci_createObject();
+    ci_addItemToObject(root, "name", ci_createString("Jack (\"Bee\") Nimble"));
+    ci_addItemToObject(root, "format", fmt = ci_createObject());
+    ci_addStringToObject(fmt, "type", "rect");
+    ci_addNumberToObject(fmt, "width", 1920);
+    ci_addNumberToObject(fmt, "height", 1080);
+    ci_addFalseToObject (fmt, "interlace");
+    ci_addNumberToObject(fmt, "frame rate", 24);
 
     /* Print to text */
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 
     /* Our "days of the week" array: */
-    root = ci_CreateStringArray(strings, 7);
+    root = ci_createStringArray(strings, 7);
 
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 
     /* Our matrix: */
-    root = ci_CreateArray();
+    root = ci_createArray();
     for (i = 0; i < 3; i++)
     {
-        ci_AddItemToArray(root, ci_CreateIntArray(numbers[i], 3));
+        ci_addItemToArray(root, ci_createIntArray(numbers[i], 3));
     }
 
-    /* ci_ReplaceItemInArray(root, 1, ci_CreateString("Replacement")); */
+    /* ci_replaceItemInArray(root, 1, ci_createString("Replacement")); */
 
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 
     /* Our "gallery" item: */
-    root = ci_CreateObject();
-    ci_AddItemToObject(root, "Image", img = ci_CreateObject());
-    ci_AddNumberToObject(img, "Width", 800);
-    ci_AddNumberToObject(img, "Height", 600);
-    ci_AddStringToObject(img, "Title", "View from 15th Floor");
-    ci_AddItemToObject(img, "Thumbnail", thm = ci_CreateObject());
-    ci_AddStringToObject(thm, "Url", "http:/*www.example.com/image/481989943");
-    ci_AddNumberToObject(thm, "Height", 125);
-    ci_AddStringToObject(thm, "Width", "100");
-    ci_AddItemToObject(img, "IDs", ci_CreateIntArray(ids, 4));
+    root = ci_createObject();
+    ci_addItemToObject(root, "Image", img = ci_createObject());
+    ci_addNumberToObject(img, "Width", 800);
+    ci_addNumberToObject(img, "Height", 600);
+    ci_addStringToObject(img, "Title", "View from 15th Floor");
+    ci_addItemToObject(img, "Thumbnail", thm = ci_createObject());
+    ci_addStringToObject(thm, "Url", "http:/*www.example.com/image/481989943");
+    ci_addNumberToObject(thm, "Height", 125);
+    ci_addStringToObject(thm, "Width", "100");
+    ci_addItemToObject(img, "IDs", ci_createIntArray(ids, 4));
 
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 
     /* Our array of "records": */
-    root = ci_CreateArray();
+    root = ci_createArray();
     for (i = 0; i < 2; i++)
     {
-        ci_AddItemToArray(root, fld = ci_CreateObject());
-        ci_AddStringToObject(fld, "precision", fields[i].precision);
-        ci_AddNumberToObject(fld, "Latitude", fields[i].lat);
-        ci_AddNumberToObject(fld, "Longitude", fields[i].lon);
-        ci_AddStringToObject(fld, "Address", fields[i].address);
-        ci_AddStringToObject(fld, "City", fields[i].city);
-        ci_AddStringToObject(fld, "State", fields[i].state);
-        ci_AddStringToObject(fld, "Zip", fields[i].zip);
-        ci_AddStringToObject(fld, "Country", fields[i].country);
+        ci_addItemToArray(root, fld = ci_createObject());
+        ci_addStringToObject(fld, "precision", fields[i].precision);
+        ci_addNumberToObject(fld, "Latitude", fields[i].lat);
+        ci_addNumberToObject(fld, "Longitude", fields[i].lon);
+        ci_addStringToObject(fld, "Address", fields[i].address);
+        ci_addStringToObject(fld, "City", fields[i].city);
+        ci_addStringToObject(fld, "State", fields[i].state);
+        ci_addStringToObject(fld, "Zip", fields[i].zip);
+        ci_addStringToObject(fld, "Country", fields[i].country);
     }
 
-    /* ci_ReplaceItemInObject(ci_GetArrayItem(root, 1), "City", ci_CreateIntArray(ids, 4)); */
+    /* ci_replaceItemInObject(ci_getArrayItem(root, 1), "City", ci_createIntArray(ids, 4)); */
 
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 
-    root = ci_CreateObject();
-    ci_AddNumberToObject(root, "number", 1.0 / zero);
+    root = ci_createObject();
+    ci_addNumberToObject(root, "number", 1.0 / zero);
 
     if (print_preallocated(root) != 0) {
-        ci_Delete(root);
+        ci_delete(root);
         exit(EXIT_FAILURE);
     }
-    ci_Delete(root);
+    ci_delete(root);
 }
 
 int CI_CDECL main(void)

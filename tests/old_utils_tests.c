@@ -66,23 +66,23 @@ static void ci_pointer_tests(void)
         "\"m~n\": 8"
         "}";
 
-    root = ci_Parse(ci);
+    root = ci_parse(ci);
 
     TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, ""), root);
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo"), ci_GetObjectItem(root, "foo"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_GetObjectItem(root, "foo")->child);
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_GetObjectItem(root, "foo")->child);
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/"), ci_GetObjectItem(root, ""));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/a~1b"), ci_GetObjectItem(root, "a/b"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c%d"), ci_GetObjectItem(root, "c%d"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c^f"), ci_GetObjectItem(root, "c^f"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c|f"), ci_GetObjectItem(root, "c|f"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/i\\j"), ci_GetObjectItem(root, "i\\j"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/k\"l"), ci_GetObjectItem(root, "k\"l"));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/ "), ci_GetObjectItem(root, " "));
-    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/m~0n"), ci_GetObjectItem(root, "m~n"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo"), ci_getObjectItem(root, "foo"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_getObjectItem(root, "foo")->child);
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_getObjectItem(root, "foo")->child);
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/"), ci_getObjectItem(root, ""));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/a~1b"), ci_getObjectItem(root, "a/b"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c%d"), ci_getObjectItem(root, "c%d"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c^f"), ci_getObjectItem(root, "c^f"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c|f"), ci_getObjectItem(root, "c|f"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/i\\j"), ci_getObjectItem(root, "i\\j"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/k\"l"), ci_getObjectItem(root, "k\"l"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/ "), ci_getObjectItem(root, " "));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/m~0n"), ci_getObjectItem(root, "m~n"));
 
-    ci_Delete(root);
+    ci_delete(root);
 }
 
 static void misc_tests(void)
@@ -99,10 +99,10 @@ static void misc_tests(void)
     char *pointer = NULL;
 
     printf("CI Pointer construct\n");
-    object = ci_CreateObject();
-    nums = ci_CreateIntArray(numbers, 10);
-    num6 = ci_GetArrayItem(nums, 6);
-    ci_AddItemToObject(object, "numbers", nums);
+    object = ci_createObject();
+    nums = ci_createIntArray(numbers, 10);
+    num6 = ci_getArrayItem(nums, 6);
+    ci_addItemToObject(object, "numbers", nums);
 
     pointer = ciUtils_FindPointerFromObjectTo(object, num6);
     TEST_ASSERT_EQUAL_STRING("/numbers/6", pointer);
@@ -116,23 +116,23 @@ static void misc_tests(void)
     TEST_ASSERT_EQUAL_STRING("", pointer);
     free(pointer);
 
-    object1 = ci_CreateObject();
-    object2 = ci_CreateString("m~n");
-    ci_AddItemToObject(object1, "m~n", object2);
+    object1 = ci_createObject();
+    object2 = ci_createString("m~n");
+    ci_addItemToObject(object1, "m~n", object2);
     pointer = ciUtils_FindPointerFromObjectTo(object1, object2);
     TEST_ASSERT_EQUAL_STRING("/m~0n",pointer);
     free(pointer);
 
-    object3 = ci_CreateObject();
-    object4 = ci_CreateString("m/n");
-    ci_AddItemToObject(object3, "m/n", object4);
+    object3 = ci_createObject();
+    object4 = ci_createString("m/n");
+    ci_addItemToObject(object3, "m/n", object4);
     pointer = ciUtils_FindPointerFromObjectTo(object3, object4);
     TEST_ASSERT_EQUAL_STRING("/m~1n",pointer);
     free(pointer);
 
-    ci_Delete(object);
-    ci_Delete(object1);
-    ci_Delete(object3);
+    ci_delete(object);
+    ci_delete(object1);
+    ci_delete(object3);
 }
 
 static void sort_tests(void)
@@ -145,11 +145,11 @@ static void sort_tests(void)
     ci *current_element = NULL;
 
     /* CI Sort test: */
-    sortme = ci_CreateObject();
+    sortme = ci_createObject();
     for (i = 0; i < 26; i++)
     {
         buf[0] = random[i];
-        ci_AddItemToObject(sortme, buf, ci_CreateNumber(1));
+        ci_addItemToObject(sortme, buf, ci_createNumber(1));
     }
 
     ciUtils_SortObject(sortme);
@@ -162,7 +162,7 @@ static void sort_tests(void)
         current_element = current_element->next;
     }
 
-    ci_Delete(sortme);
+    ci_delete(sortme);
 }
 
 static void merge_tests(void)
@@ -175,17 +175,17 @@ static void merge_tests(void)
     printf("CI Merge Patch tests\n");
     for (i = 0; i < 15; i++)
     {
-        ci *object_to_be_merged = ci_Parse(merges[i][0]);
-        ci *patch = ci_Parse(merges[i][1]);
-        patchtext = ci_PrintUnformatted(patch);
+        ci *object_to_be_merged = ci_parse(merges[i][0]);
+        ci *patch = ci_parse(merges[i][1]);
+        patchtext = ci_printUnformatted(patch);
         object_to_be_merged = ciUtils_MergePatch(object_to_be_merged, patch);
-        after = ci_PrintUnformatted(object_to_be_merged);
+        after = ci_printUnformatted(object_to_be_merged);
         TEST_ASSERT_EQUAL_STRING(merges[i][2], after);
 
         free(patchtext);
         free(after);
-        ci_Delete(object_to_be_merged);
-        ci_Delete(patch);
+        ci_delete(object_to_be_merged);
+        ci_delete(patch);
     }
 }
 
@@ -197,16 +197,16 @@ static void generate_merge_tests(void)
     /* Generate Merge tests: */
     for (i = 0; i < 15; i++)
     {
-        ci *from = ci_Parse(merges[i][0]);
-        ci *to = ci_Parse(merges[i][2]);
+        ci *from = ci_parse(merges[i][0]);
+        ci *to = ci_parse(merges[i][2]);
         ci *patch = ciUtils_GenerateMergePatch(from,to);
         from = ciUtils_MergePatch(from,patch);
-        patchedtext = ci_PrintUnformatted(from);
+        patchedtext = ci_printUnformatted(from);
         TEST_ASSERT_EQUAL_STRING(merges[i][2], patchedtext);
 
-        ci_Delete(from);
-        ci_Delete(to);
-        ci_Delete(patch);
+        ci_delete(from);
+        ci_delete(to);
+        ci_delete(patch);
         free(patchedtext);
     }
 }

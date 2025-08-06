@@ -28,12 +28,12 @@ static void parse_with_opts_should_handle_null(void)
 {
     const char *error_pointer = NULL;
     ci *item = NULL;
-    TEST_ASSERT_NULL_MESSAGE(ci_ParseWithOpts(NULL, &error_pointer, false), "Failed to handle NULL input.");
-    item = ci_ParseWithOpts("{}", NULL, false);
+    TEST_ASSERT_NULL_MESSAGE(ci_parseWithOpts(NULL, &error_pointer, false), "Failed to handle NULL input.");
+    item = ci_parseWithOpts("{}", NULL, false);
     TEST_ASSERT_NOT_NULL_MESSAGE(item, "Failed to handle NULL error pointer.");
-    ci_Delete(item);
-    TEST_ASSERT_NULL_MESSAGE(ci_ParseWithOpts(NULL, NULL, false), "Failed to handle both NULL.");
-    TEST_ASSERT_NULL_MESSAGE(ci_ParseWithOpts("{", NULL, false), "Failed to handle NULL error pointer with parse error.");
+    ci_delete(item);
+    TEST_ASSERT_NULL_MESSAGE(ci_parseWithOpts(NULL, NULL, false), "Failed to handle both NULL.");
+    TEST_ASSERT_NULL_MESSAGE(ci_parseWithOpts("{", NULL, false), "Failed to handle NULL error pointer with parse error.");
 }
 
 static void parse_with_opts_should_handle_empty_strings(void)
@@ -41,12 +41,12 @@ static void parse_with_opts_should_handle_empty_strings(void)
     const char empty_string[] = "";
     const char *error_pointer = NULL;
 
-    TEST_ASSERT_NULL(ci_ParseWithOpts(empty_string, NULL, false));
-    TEST_ASSERT_EQUAL_PTR(empty_string, ci_GetErrorPtr());
+    TEST_ASSERT_NULL(ci_parseWithOpts(empty_string, NULL, false));
+    TEST_ASSERT_EQUAL_PTR(empty_string, ci_getErrorPtr());
 
-    TEST_ASSERT_NULL(ci_ParseWithOpts(empty_string, &error_pointer, false));
+    TEST_ASSERT_NULL(ci_parseWithOpts(empty_string, &error_pointer, false));
     TEST_ASSERT_EQUAL_PTR(empty_string, error_pointer);
-    TEST_ASSERT_EQUAL_PTR(empty_string, ci_GetErrorPtr());
+    TEST_ASSERT_EQUAL_PTR(empty_string, ci_getErrorPtr());
 }
 
 static void parse_with_opts_should_handle_incomplete_ci(void)
@@ -54,20 +54,20 @@ static void parse_with_opts_should_handle_incomplete_ci(void)
     const char ciJ[] = "{ \"name\": ";
     const char *parse_end = NULL;
 
-    TEST_ASSERT_NULL(ci_ParseWithOpts(ciJ, &parse_end, false));
+    TEST_ASSERT_NULL(ci_parseWithOpts(ciJ, &parse_end, false));
     TEST_ASSERT_EQUAL_PTR(ciJ + strlen(ciJ), parse_end);
-    TEST_ASSERT_EQUAL_PTR(ciJ + strlen(ciJ), ci_GetErrorPtr());
+    TEST_ASSERT_EQUAL_PTR(ciJ + strlen(ciJ), ci_getErrorPtr());
 }
 
 static void parse_with_opts_should_require_null_if_requested(void)
 {
-    ci *item = ci_ParseWithOpts("{}", NULL, true);
+    ci *item = ci_parseWithOpts("{}", NULL, true);
     TEST_ASSERT_NOT_NULL(item);
-    ci_Delete(item);
-    item = ci_ParseWithOpts("{} \n", NULL, true);
+    ci_delete(item);
+    item = ci_parseWithOpts("{} \n", NULL, true);
     TEST_ASSERT_NOT_NULL(item);
-    ci_Delete(item);
-    TEST_ASSERT_NULL(ci_ParseWithOpts("{}x", NULL, true));
+    ci_delete(item);
+    TEST_ASSERT_NULL(ci_parseWithOpts("{}x", NULL, true));
 }
 
 static void parse_with_opts_should_return_parse_end(void)
@@ -75,10 +75,10 @@ static void parse_with_opts_should_return_parse_end(void)
     const char ciJ[] = "[] empty array XD";
     const char *parse_end = NULL;
 
-    ci *item = ci_ParseWithOpts(ciJ, &parse_end, false);
+    ci *item = ci_parseWithOpts(ciJ, &parse_end, false);
     TEST_ASSERT_NOT_NULL(item);
     TEST_ASSERT_EQUAL_PTR(ciJ + 2, parse_end);
-    ci_Delete(item);
+    ci_delete(item);
 }
 
 static void parse_with_opts_should_parse_utf8_bom(void)
@@ -86,15 +86,15 @@ static void parse_with_opts_should_parse_utf8_bom(void)
     ci *with_bom = NULL;
     ci *without_bom = NULL;
 
-    with_bom = ci_ParseWithOpts("\xEF\xBB\xBF{}", NULL, true);
+    with_bom = ci_parseWithOpts("\xEF\xBB\xBF{}", NULL, true);
     TEST_ASSERT_NOT_NULL(with_bom);
-    without_bom = ci_ParseWithOpts("{}", NULL, true);
+    without_bom = ci_parseWithOpts("{}", NULL, true);
     TEST_ASSERT_NOT_NULL(with_bom);
 
-    TEST_ASSERT_TRUE(ci_Compare(with_bom, without_bom, true));
+    TEST_ASSERT_TRUE(ci_compare(with_bom, without_bom, true));
 
-    ci_Delete(with_bom);
-    ci_Delete(without_bom);
+    ci_delete(with_bom);
+    ci_delete(without_bom);
 }
 
 int CI_CDECL main(void)

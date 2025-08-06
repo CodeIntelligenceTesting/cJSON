@@ -28,7 +28,7 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static void cci_array_foreach_should_loop_over_arrays(void)
+static void cci_Array_foreach_should_loop_over_arrays(void)
 {
     ci array[1];
     ci elements[10];
@@ -56,7 +56,7 @@ static void cci_array_foreach_should_loop_over_arrays(void)
     }
 }
 
-static void cci_array_foreach_should_not_dereference_null_pointer(void)
+static void cci_Array_foreach_should_not_dereference_null_pointer(void)
 {
     ci *array = NULL;
     ci *element = NULL;
@@ -68,30 +68,30 @@ static void cci_get_object_item_should_get_object_items(void)
     ci *item = NULL;
     ci *found = NULL;
 
-    item = ci_Parse("{\"one\":1, \"Two\":2, \"tHree\":3}");
+    item = ci_parse("{\"one\":1, \"Two\":2, \"tHree\":3}");
 
-    found = ci_GetObjectItem(NULL, "test");
+    found = ci_getObjectItem(NULL, "test");
     TEST_ASSERT_NULL_MESSAGE(found, "Failed to fail on NULL pointer.");
 
-    found = ci_GetObjectItem(item, NULL);
+    found = ci_getObjectItem(item, NULL);
     TEST_ASSERT_NULL_MESSAGE(found, "Failed to fail on NULL string.");
 
-    found = ci_GetObjectItem(item, "one");
+    found = ci_getObjectItem(item, "one");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find first item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 1);
 
-    found = ci_GetObjectItem(item, "tWo");
+    found = ci_getObjectItem(item, "tWo");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find first item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 2);
 
-    found = ci_GetObjectItem(item, "three");
+    found = ci_getObjectItem(item, "three");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 3);
 
-    found = ci_GetObjectItem(item, "four");
+    found = ci_getObjectItem(item, "four");
     TEST_ASSERT_NULL_MESSAGE(found, "Should not find something that isn't there.");
 
-    ci_Delete(item);
+    ci_delete(item);
 }
 
 static void cci_get_object_item_case_sensitive_should_get_object_items(void)
@@ -99,54 +99,54 @@ static void cci_get_object_item_case_sensitive_should_get_object_items(void)
     ci *item = NULL;
     ci *found = NULL;
 
-    item = ci_Parse("{\"one\":1, \"Two\":2, \"tHree\":3}");
+    item = ci_parse("{\"one\":1, \"Two\":2, \"tHree\":3}");
 
-    found = ci_GetObjectItemCaseSensitive(NULL, "test");
+    found = ci_getObjectItemCaseSensitive(NULL, "test");
     TEST_ASSERT_NULL_MESSAGE(found, "Failed to fail on NULL pointer.");
 
-    found = ci_GetObjectItemCaseSensitive(item, NULL);
+    found = ci_getObjectItemCaseSensitive(item, NULL);
     TEST_ASSERT_NULL_MESSAGE(found, "Failed to fail on NULL string.");
 
-    found = ci_GetObjectItemCaseSensitive(item, "one");
+    found = ci_getObjectItemCaseSensitive(item, "one");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find first item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 1);
 
-    found = ci_GetObjectItemCaseSensitive(item, "Two");
+    found = ci_getObjectItemCaseSensitive(item, "Two");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find first item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 2);
 
-    found = ci_GetObjectItemCaseSensitive(item, "tHree");
+    found = ci_getObjectItemCaseSensitive(item, "tHree");
     TEST_ASSERT_NOT_NULL_MESSAGE(found, "Failed to find item.");
     TEST_ASSERT_EQUAL_DOUBLE(found->valuedouble, 3);
 
-    found = ci_GetObjectItemCaseSensitive(item, "One");
+    found = ci_getObjectItemCaseSensitive(item, "One");
     TEST_ASSERT_NULL_MESSAGE(found, "Should not find something that isn't there.");
 
-    ci_Delete(item);
+    ci_delete(item);
 }
 
 static void cci_get_object_item_should_not_crash_with_array(void)
 {
     ci *array = NULL;
     ci *found = NULL;
-    array = ci_Parse("[1]");
+    array = ci_parse("[1]");
 
-    found = ci_GetObjectItem(array, "name");
+    found = ci_getObjectItem(array, "name");
     TEST_ASSERT_NULL(found);
 
-    ci_Delete(array);
+    ci_delete(array);
 }
 
 static void cci_get_object_item_case_sensitive_should_not_crash_with_array(void)
 {
     ci *array = NULL;
     ci *found = NULL;
-    array = ci_Parse("[1]");
+    array = ci_parse("[1]");
 
-    found = ci_GetObjectItemCaseSensitive(array, "name");
+    found = ci_getObjectItemCaseSensitive(array, "name");
     TEST_ASSERT_NULL(found);
 
-    ci_Delete(array);
+    ci_delete(array);
 }
 
 static void typecheck_functions_should_check_type(void)
@@ -158,51 +158,51 @@ static void typecheck_functions_should_check_type(void)
     item->type = ci_False;
     item->type |= ci_StringIsConst;
 
-    TEST_ASSERT_FALSE(ci_IsInvalid(NULL));
-    TEST_ASSERT_FALSE(ci_IsInvalid(item));
-    TEST_ASSERT_TRUE(ci_IsInvalid(invalid));
+    TEST_ASSERT_FALSE(ci_isInvalid(NULL));
+    TEST_ASSERT_FALSE(ci_isInvalid(item));
+    TEST_ASSERT_TRUE(ci_isInvalid(invalid));
 
     item->type = ci_False | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsFalse(NULL));
-    TEST_ASSERT_FALSE(ci_IsFalse(invalid));
-    TEST_ASSERT_TRUE(ci_IsFalse(item));
-    TEST_ASSERT_TRUE(ci_IsBool(item));
+    TEST_ASSERT_FALSE(ci_isFalse(NULL));
+    TEST_ASSERT_FALSE(ci_isFalse(invalid));
+    TEST_ASSERT_TRUE(ci_isFalse(item));
+    TEST_ASSERT_TRUE(ci_isBool(item));
 
     item->type = ci_True | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsTrue(NULL));
-    TEST_ASSERT_FALSE(ci_IsTrue(invalid));
-    TEST_ASSERT_TRUE(ci_IsTrue(item));
-    TEST_ASSERT_TRUE(ci_IsBool(item));
+    TEST_ASSERT_FALSE(ci_isTrue(NULL));
+    TEST_ASSERT_FALSE(ci_isTrue(invalid));
+    TEST_ASSERT_TRUE(ci_isTrue(item));
+    TEST_ASSERT_TRUE(ci_isBool(item));
 
     item->type = ci_NULL | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsNull(NULL));
-    TEST_ASSERT_FALSE(ci_IsNull(invalid));
-    TEST_ASSERT_TRUE(ci_IsNull(item));
+    TEST_ASSERT_FALSE(ci_isNull(NULL));
+    TEST_ASSERT_FALSE(ci_isNull(invalid));
+    TEST_ASSERT_TRUE(ci_isNull(item));
 
     item->type = ci_Number | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsNumber(NULL));
-    TEST_ASSERT_FALSE(ci_IsNumber(invalid));
-    TEST_ASSERT_TRUE(ci_IsNumber(item));
+    TEST_ASSERT_FALSE(ci_isNumber(NULL));
+    TEST_ASSERT_FALSE(ci_isNumber(invalid));
+    TEST_ASSERT_TRUE(ci_isNumber(item));
 
     item->type = ci_String | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsString(NULL));
-    TEST_ASSERT_FALSE(ci_IsString(invalid));
-    TEST_ASSERT_TRUE(ci_IsString(item));
+    TEST_ASSERT_FALSE(ci_isString(NULL));
+    TEST_ASSERT_FALSE(ci_isString(invalid));
+    TEST_ASSERT_TRUE(ci_isString(item));
 
     item->type = ci_Array | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsArray(NULL));
-    TEST_ASSERT_FALSE(ci_IsArray(invalid));
-    TEST_ASSERT_TRUE(ci_IsArray(item));
+    TEST_ASSERT_FALSE(ci_isArray(NULL));
+    TEST_ASSERT_FALSE(ci_isArray(invalid));
+    TEST_ASSERT_TRUE(ci_isArray(item));
 
     item->type = ci_Object | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsObject(NULL));
-    TEST_ASSERT_FALSE(ci_IsObject(invalid));
-    TEST_ASSERT_TRUE(ci_IsObject(item));
+    TEST_ASSERT_FALSE(ci_isObject(NULL));
+    TEST_ASSERT_FALSE(ci_isObject(invalid));
+    TEST_ASSERT_TRUE(ci_isObject(item));
 
     item->type = ci_Raw | ci_StringIsConst;
-    TEST_ASSERT_FALSE(ci_IsRaw(NULL));
-    TEST_ASSERT_FALSE(ci_IsRaw(invalid));
-    TEST_ASSERT_TRUE(ci_IsRaw(item));
+    TEST_ASSERT_FALSE(ci_isRaw(NULL));
+    TEST_ASSERT_FALSE(ci_isRaw(invalid));
+    TEST_ASSERT_TRUE(ci_isRaw(item));
 }
 
 static void cci_should_not_parse_to_deeply_nested_cis(void)
@@ -216,43 +216,43 @@ static void cci_should_not_parse_to_deeply_nested_cis(void)
     }
     deep_ci[sizeof(deep_ci) - 1] = '\0';
 
-    TEST_ASSERT_NULL_MESSAGE(ci_Parse(deep_ci), "To deep CIs should not be parsed.");
+    TEST_ASSERT_NULL_MESSAGE(ci_parse(deep_ci), "To deep CIs should not be parsed.");
 }
 
 static void cci_should_not_follow_too_deep_circular_references(void)
 {
-    ci *o = ci_CreateArray();
-    ci *a = ci_CreateArray();
-    ci *b = ci_CreateArray();
+    ci *o = ci_createArray();
+    ci *a = ci_createArray();
+    ci *b = ci_createArray();
     ci *x;
 
-    ci_AddItemToArray(o, a);
-    ci_AddItemToArray(a, b);
-    ci_AddItemToArray(b, o);
+    ci_addItemToArray(o, a);
+    ci_addItemToArray(a, b);
+    ci_addItemToArray(b, o);
 
-    x = ci_Duplicate(o, 1);
+    x = ci_duplicate(o, 1);
     TEST_ASSERT_NULL(x);
-    ci_DetachItemFromArray(b, 0);
-    ci_Delete(o);
+    ci_detachItemFromArray(b, 0);
+    ci_delete(o);
 }
 
 static void cci_set_number_value_should_set_numbers(void)
 {
     ci number[1] = {{NULL, NULL, NULL, ci_Number, NULL, 0, 0, NULL}};
 
-    ci_SetNumberValue(number, 1.5);
+    ci_setNumberValue(number, 1.5);
     TEST_ASSERT_EQUAL(1, number->valueint);
     TEST_ASSERT_EQUAL_DOUBLE(1.5, number->valuedouble);
 
-    ci_SetNumberValue(number, -1.5);
+    ci_setNumberValue(number, -1.5);
     TEST_ASSERT_EQUAL(-1, number->valueint);
     TEST_ASSERT_EQUAL_DOUBLE(-1.5, number->valuedouble);
 
-    ci_SetNumberValue(number, 1 + (double)INT_MAX);
+    ci_setNumberValue(number, 1 + (double)INT_MAX);
     TEST_ASSERT_EQUAL(INT_MAX, number->valueint);
     TEST_ASSERT_EQUAL_DOUBLE(1 + (double)INT_MAX, number->valuedouble);
 
-    ci_SetNumberValue(number, -1 + (double)INT_MIN);
+    ci_setNumberValue(number, -1 + (double)INT_MIN);
     TEST_ASSERT_EQUAL(INT_MIN, number->valueint);
     TEST_ASSERT_EQUAL_DOUBLE(-1 + (double)INT_MIN, number->valuedouble);
 }
@@ -277,22 +277,22 @@ static void cci_detach_item_via_pointer_should_detach_items(void)
     parent->child = &list[0];
 
     /* detach in the middle (list[1]) */
-    TEST_ASSERT_TRUE_MESSAGE(ci_DetachItemViaPointer(parent, &(list[1])) == &(list[1]), "Failed to detach in the middle.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_detachItemViaPointer(parent, &(list[1])) == &(list[1]), "Failed to detach in the middle.");
     TEST_ASSERT_TRUE_MESSAGE((list[1].prev == NULL) && (list[1].next == NULL), "Didn't set pointers of detached item to NULL.");
     TEST_ASSERT_TRUE((list[0].next == &(list[2])) && (list[2].prev == &(list[0])));
 
     /* detach beginning (list[0]) */
-    TEST_ASSERT_TRUE_MESSAGE(ci_DetachItemViaPointer(parent, &(list[0])) == &(list[0]), "Failed to detach beginning.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_detachItemViaPointer(parent, &(list[0])) == &(list[0]), "Failed to detach beginning.");
     TEST_ASSERT_TRUE_MESSAGE((list[0].prev == NULL) && (list[0].next == NULL), "Didn't set pointers of detached item to NULL.");
     TEST_ASSERT_TRUE_MESSAGE((list[2].prev == &(list[3])) && (parent->child == &(list[2])), "Didn't set the new beginning.");
 
     /* detach end (list[3])*/
-    TEST_ASSERT_TRUE_MESSAGE(ci_DetachItemViaPointer(parent, &(list[3])) == &(list[3]), "Failed to detach end.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_detachItemViaPointer(parent, &(list[3])) == &(list[3]), "Failed to detach end.");
     TEST_ASSERT_TRUE_MESSAGE((list[3].prev == NULL) && (list[3].next == NULL), "Didn't set pointers of detached item to NULL.");
     TEST_ASSERT_TRUE_MESSAGE((list[2].next == NULL) && (parent->child == &(list[2])), "Didn't set the new end");
 
     /* detach single item (list[2]) */
-    TEST_ASSERT_TRUE_MESSAGE(ci_DetachItemViaPointer(parent, &list[2]) == &list[2], "Failed to detach single item.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_detachItemViaPointer(parent, &list[2]) == &list[2], "Failed to detach single item.");
     TEST_ASSERT_TRUE_MESSAGE((list[2].prev == NULL) && (list[2].next == NULL), "Didn't set pointers of detached item to NULL.");
     TEST_ASSERT_NULL_MESSAGE(parent->child, "Child of the parent wasn't set to NULL.");
 }
@@ -308,8 +308,8 @@ static void cci_detach_item_via_pointer_should_return_null_if_item_prev_is_null(
     list[0].next = &(list[1]);
 
     parent->child = &list[0];
-    TEST_ASSERT_NULL_MESSAGE(ci_DetachItemViaPointer(parent, &(list[1])), "Failed to detach in the middle.");
-    TEST_ASSERT_TRUE_MESSAGE(ci_DetachItemViaPointer(parent, &(list[0])) == &(list[0]), "Failed to detach in the middle.");
+    TEST_ASSERT_NULL_MESSAGE(ci_detachItemViaPointer(parent, &(list[1])), "Failed to detach in the middle.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_detachItemViaPointer(parent, &(list[0])) == &(list[0]), "Failed to detach in the middle.");
 }
 
 static void cci_replace_item_via_pointer_should_replace_items(void)
@@ -320,37 +320,37 @@ static void cci_replace_item_via_pointer_should_replace_items(void)
     ci *end = NULL;
     ci *array = NULL;
 
-    beginning = ci_CreateNull();
+    beginning = ci_createNull();
     TEST_ASSERT_NOT_NULL(beginning);
-    middle = ci_CreateNull();
+    middle = ci_createNull();
     TEST_ASSERT_NOT_NULL(middle);
-    end = ci_CreateNull();
+    end = ci_createNull();
     TEST_ASSERT_NOT_NULL(end);
 
-    array = ci_CreateArray();
+    array = ci_createArray();
     TEST_ASSERT_NOT_NULL(array);
 
-    ci_AddItemToArray(array, beginning);
-    ci_AddItemToArray(array, middle);
-    ci_AddItemToArray(array, end);
+    ci_addItemToArray(array, beginning);
+    ci_addItemToArray(array, middle);
+    ci_addItemToArray(array, end);
 
     memset(replacements, '\0', sizeof(replacements));
 
     /* replace beginning */
-    TEST_ASSERT_TRUE(ci_ReplaceItemViaPointer(array, beginning, &(replacements[0])));
+    TEST_ASSERT_TRUE(ci_replaceItemViaPointer(array, beginning, &(replacements[0])));
     TEST_ASSERT_TRUE(replacements[0].prev == end);
     TEST_ASSERT_TRUE(replacements[0].next == middle);
     TEST_ASSERT_TRUE(middle->prev == &(replacements[0]));
     TEST_ASSERT_TRUE(array->child == &(replacements[0]));
 
     /* replace middle */
-    TEST_ASSERT_TRUE(ci_ReplaceItemViaPointer(array, middle, &(replacements[1])));
+    TEST_ASSERT_TRUE(ci_replaceItemViaPointer(array, middle, &(replacements[1])));
     TEST_ASSERT_TRUE(replacements[1].prev == &(replacements[0]));
     TEST_ASSERT_TRUE(replacements[1].next == end);
     TEST_ASSERT_TRUE(end->prev == &(replacements[1]));
 
     /* replace end */
-    TEST_ASSERT_TRUE(ci_ReplaceItemViaPointer(array, end, &(replacements[2])));
+    TEST_ASSERT_TRUE(ci_replaceItemViaPointer(array, end, &(replacements[2])));
     TEST_ASSERT_TRUE(replacements[2].prev == &(replacements[1]));
     TEST_ASSERT_NULL(replacements[2].next);
     TEST_ASSERT_TRUE(replacements[1].next == &(replacements[2]));
@@ -365,29 +365,29 @@ static void cci_replace_item_in_object_should_preserve_name(void)
     ci *replacement = NULL;
     ci_bool flag = false;
 
-    child = ci_CreateNumber(1);
+    child = ci_createNumber(1);
     TEST_ASSERT_NOT_NULL(child);
-    replacement = ci_CreateNumber(2);
+    replacement = ci_createNumber(2);
     TEST_ASSERT_NOT_NULL(replacement);
 
-    flag = ci_AddItemToObject(root, "child", child);
+    flag = ci_addItemToObject(root, "child", child);
     TEST_ASSERT_TRUE_MESSAGE(flag, "add item to object failed");
-    ci_ReplaceItemInObject(root, "child", replacement);
+    ci_replaceItemInObject(root, "child", replacement);
 
     TEST_ASSERT_TRUE(root->child == replacement);
     TEST_ASSERT_EQUAL_STRING("child", replacement->string);
 
-    ci_Delete(replacement);
+    ci_delete(replacement);
 }
 
 static void cci_functions_should_not_crash_with_null_pointers(void)
 {
     char buffer[10];
-    ci *item = ci_CreateString("item");
-    ci *array = ci_CreateArray();
-    ci *item1 = ci_CreateString("item1");
-    ci *item2 = ci_CreateString("corrupted array item3");
-    ci *corruptedString = ci_CreateString("corrupted");
+    ci *item = ci_createString("item");
+    ci *array = ci_createArray();
+    ci *item1 = ci_createString("item1");
+    ci *item2 = ci_createString("corrupted array item3");
+    ci *corruptedString = ci_createString("corrupted");
     struct ci *originalPrev;
 
     add_item_to_array(array, item1);
@@ -398,94 +398,94 @@ static void cci_functions_should_not_crash_with_null_pointers(void)
     free(corruptedString->valuestring);
     corruptedString->valuestring = NULL;
 
-    ci_InitHooks(NULL);
-    TEST_ASSERT_NULL(ci_Parse(NULL));
-    TEST_ASSERT_NULL(ci_ParseWithOpts(NULL, NULL, true));
-    TEST_ASSERT_NULL(ci_Print(NULL));
-    TEST_ASSERT_NULL(ci_PrintUnformatted(NULL));
-    TEST_ASSERT_NULL(ci_PrintBuffered(NULL, 10, true));
-    TEST_ASSERT_FALSE(ci_PrintPreallocated(NULL, buffer, sizeof(buffer), true));
-    TEST_ASSERT_FALSE(ci_PrintPreallocated(item, NULL, 1, true));
-    ci_Delete(NULL);
-    ci_GetArraySize(NULL);
-    TEST_ASSERT_NULL(ci_GetArrayItem(NULL, 0));
-    TEST_ASSERT_NULL(ci_GetObjectItem(NULL, "item"));
-    TEST_ASSERT_NULL(ci_GetObjectItem(item, NULL));
-    TEST_ASSERT_NULL(ci_GetObjectItemCaseSensitive(NULL, "item"));
-    TEST_ASSERT_NULL(ci_GetObjectItemCaseSensitive(item, NULL));
+    ci_initHooks(NULL);
+    TEST_ASSERT_NULL(ci_parse(NULL));
+    TEST_ASSERT_NULL(ci_parseWithOpts(NULL, NULL, true));
+    TEST_ASSERT_NULL(ci_print(NULL));
+    TEST_ASSERT_NULL(ci_printUnformatted(NULL));
+    TEST_ASSERT_NULL(ci_printBuffered(NULL, 10, true));
+    TEST_ASSERT_FALSE(ci_printPreallocated(NULL, buffer, sizeof(buffer), true));
+    TEST_ASSERT_FALSE(ci_printPreallocated(item, NULL, 1, true));
+    ci_delete(NULL);
+    ci_getArraySize(NULL);
+    TEST_ASSERT_NULL(ci_getArrayItem(NULL, 0));
+    TEST_ASSERT_NULL(ci_getObjectItem(NULL, "item"));
+    TEST_ASSERT_NULL(ci_getObjectItem(item, NULL));
+    TEST_ASSERT_NULL(ci_getObjectItemCaseSensitive(NULL, "item"));
+    TEST_ASSERT_NULL(ci_getObjectItemCaseSensitive(item, NULL));
     TEST_ASSERT_FALSE(ci_HasObjectItem(NULL, "item"));
     TEST_ASSERT_FALSE(ci_HasObjectItem(item, NULL));
-    TEST_ASSERT_FALSE(ci_IsInvalid(NULL));
-    TEST_ASSERT_FALSE(ci_IsFalse(NULL));
-    TEST_ASSERT_FALSE(ci_IsTrue(NULL));
-    TEST_ASSERT_FALSE(ci_IsBool(NULL));
-    TEST_ASSERT_FALSE(ci_IsNull(NULL));
-    TEST_ASSERT_FALSE(ci_IsNumber(NULL));
-    TEST_ASSERT_FALSE(ci_IsString(NULL));
-    TEST_ASSERT_FALSE(ci_IsArray(NULL));
-    TEST_ASSERT_FALSE(ci_IsObject(NULL));
-    TEST_ASSERT_FALSE(ci_IsRaw(NULL));
-    TEST_ASSERT_NULL(ci_CreateString(NULL));
-    TEST_ASSERT_NULL(ci_CreateRaw(NULL));
-    TEST_ASSERT_NULL(ci_CreateIntArray(NULL, 10));
-    TEST_ASSERT_NULL(ci_CreateFloatArray(NULL, 10));
-    TEST_ASSERT_NULL(ci_CreateDoubleArray(NULL, 10));
-    TEST_ASSERT_NULL(ci_CreateStringArray(NULL, 10));
-    ci_AddItemToArray(NULL, item);
-    ci_AddItemToArray(item, NULL);
-    ci_AddItemToObject(item, "item", NULL);
-    ci_AddItemToObject(item, NULL, item);
-    ci_AddItemToObject(NULL, "item", item);
-    ci_AddItemToObjectCS(item, "item", NULL);
-    ci_AddItemToObjectCS(item, NULL, item);
-    ci_AddItemToObjectCS(NULL, "item", item);
-    ci_AddItemReferenceToArray(NULL, item);
-    ci_AddItemReferenceToArray(item, NULL);
-    ci_AddItemReferenceToObject(item, "item", NULL);
-    ci_AddItemReferenceToObject(item, NULL, item);
-    ci_AddItemReferenceToObject(NULL, "item", item);
-    TEST_ASSERT_NULL(ci_DetachItemViaPointer(NULL, item));
-    TEST_ASSERT_NULL(ci_DetachItemViaPointer(item, NULL));
-    TEST_ASSERT_NULL(ci_DetachItemFromArray(NULL, 0));
-    ci_DeleteItemFromArray(NULL, 0);
-    TEST_ASSERT_NULL(ci_DetachItemFromObject(NULL, "item"));
-    TEST_ASSERT_NULL(ci_DetachItemFromObject(item, NULL));
-    TEST_ASSERT_NULL(ci_DetachItemFromObjectCaseSensitive(NULL, "item"));
-    TEST_ASSERT_NULL(ci_DetachItemFromObjectCaseSensitive(item, NULL));
-    ci_DeleteItemFromObject(NULL, "item");
-    ci_DeleteItemFromObject(item, NULL);
-    ci_DeleteItemFromObjectCaseSensitive(NULL, "item");
-    ci_DeleteItemFromObjectCaseSensitive(item, NULL);
-    TEST_ASSERT_FALSE(ci_InsertItemInArray(array, 0, NULL));
-    TEST_ASSERT_FALSE(ci_InsertItemInArray(array, 1, item));
-    TEST_ASSERT_FALSE(ci_InsertItemInArray(NULL, 0, item));
-    TEST_ASSERT_FALSE(ci_InsertItemInArray(item, 0, NULL));
-    TEST_ASSERT_FALSE(ci_ReplaceItemViaPointer(NULL, item, item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemViaPointer(item, NULL, item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemViaPointer(item, item, NULL));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInArray(item, 0, NULL));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInArray(NULL, 0, item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObject(NULL, "item", item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObject(item, NULL, item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObject(item, "item", NULL));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObjectCaseSensitive(NULL, "item", item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObjectCaseSensitive(item, NULL, item));
-    TEST_ASSERT_FALSE(ci_ReplaceItemInObjectCaseSensitive(item, "item", NULL));
-    TEST_ASSERT_NULL(ci_Duplicate(NULL, true));
-    TEST_ASSERT_FALSE(ci_Compare(item, NULL, false));
-    TEST_ASSERT_FALSE(ci_Compare(NULL, item, false));
-    TEST_ASSERT_NULL(ci_SetValuestring(NULL, "test"));
-    TEST_ASSERT_NULL(ci_SetValuestring(corruptedString, "test"));
-    TEST_ASSERT_NULL(ci_SetValuestring(item, NULL));
-    ci_Minify(NULL);
+    TEST_ASSERT_FALSE(ci_isInvalid(NULL));
+    TEST_ASSERT_FALSE(ci_isFalse(NULL));
+    TEST_ASSERT_FALSE(ci_isTrue(NULL));
+    TEST_ASSERT_FALSE(ci_isBool(NULL));
+    TEST_ASSERT_FALSE(ci_isNull(NULL));
+    TEST_ASSERT_FALSE(ci_isNumber(NULL));
+    TEST_ASSERT_FALSE(ci_isString(NULL));
+    TEST_ASSERT_FALSE(ci_isArray(NULL));
+    TEST_ASSERT_FALSE(ci_isObject(NULL));
+    TEST_ASSERT_FALSE(ci_isRaw(NULL));
+    TEST_ASSERT_NULL(ci_createString(NULL));
+    TEST_ASSERT_NULL(ci_createRaw(NULL));
+    TEST_ASSERT_NULL(ci_createIntArray(NULL, 10));
+    TEST_ASSERT_NULL(ci_createFloatArray(NULL, 10));
+    TEST_ASSERT_NULL(ci_createDoubleArray(NULL, 10));
+    TEST_ASSERT_NULL(ci_createStringArray(NULL, 10));
+    ci_addItemToArray(NULL, item);
+    ci_addItemToArray(item, NULL);
+    ci_addItemToObject(item, "item", NULL);
+    ci_addItemToObject(item, NULL, item);
+    ci_addItemToObject(NULL, "item", item);
+    ci_addItemToObjectCS(item, "item", NULL);
+    ci_addItemToObjectCS(item, NULL, item);
+    ci_addItemToObjectCS(NULL, "item", item);
+    ci_addItemReferenceToArray(NULL, item);
+    ci_addItemReferenceToArray(item, NULL);
+    ci_addItemReferenceToObject(item, "item", NULL);
+    ci_addItemReferenceToObject(item, NULL, item);
+    ci_addItemReferenceToObject(NULL, "item", item);
+    TEST_ASSERT_NULL(ci_detachItemViaPointer(NULL, item));
+    TEST_ASSERT_NULL(ci_detachItemViaPointer(item, NULL));
+    TEST_ASSERT_NULL(ci_detachItemFromArray(NULL, 0));
+    ci_deleteItemFromArray(NULL, 0);
+    TEST_ASSERT_NULL(ci_detachItemFromObject(NULL, "item"));
+    TEST_ASSERT_NULL(ci_detachItemFromObject(item, NULL));
+    TEST_ASSERT_NULL(ci_detachItemFromObjectCaseSensitive(NULL, "item"));
+    TEST_ASSERT_NULL(ci_detachItemFromObjectCaseSensitive(item, NULL));
+    ci_deleteItemFromObject(NULL, "item");
+    ci_deleteItemFromObject(item, NULL);
+    ci_deleteItemFromObjectCaseSensitive(NULL, "item");
+    ci_deleteItemFromObjectCaseSensitive(item, NULL);
+    TEST_ASSERT_FALSE(ci_insertItemInArray(array, 0, NULL));
+    TEST_ASSERT_FALSE(ci_insertItemInArray(array, 1, item));
+    TEST_ASSERT_FALSE(ci_insertItemInArray(NULL, 0, item));
+    TEST_ASSERT_FALSE(ci_insertItemInArray(item, 0, NULL));
+    TEST_ASSERT_FALSE(ci_replaceItemViaPointer(NULL, item, item));
+    TEST_ASSERT_FALSE(ci_replaceItemViaPointer(item, NULL, item));
+    TEST_ASSERT_FALSE(ci_replaceItemViaPointer(item, item, NULL));
+    TEST_ASSERT_FALSE(ci_replaceItemInArray(item, 0, NULL));
+    TEST_ASSERT_FALSE(ci_replaceItemInArray(NULL, 0, item));
+    TEST_ASSERT_FALSE(ci_replaceItemInObject(NULL, "item", item));
+    TEST_ASSERT_FALSE(ci_replaceItemInObject(item, NULL, item));
+    TEST_ASSERT_FALSE(ci_replaceItemInObject(item, "item", NULL));
+    TEST_ASSERT_FALSE(ci_replaceItemInObjectCaseSensitive(NULL, "item", item));
+    TEST_ASSERT_FALSE(ci_replaceItemInObjectCaseSensitive(item, NULL, item));
+    TEST_ASSERT_FALSE(ci_replaceItemInObjectCaseSensitive(item, "item", NULL));
+    TEST_ASSERT_NULL(ci_duplicate(NULL, true));
+    TEST_ASSERT_FALSE(ci_compare(item, NULL, false));
+    TEST_ASSERT_FALSE(ci_compare(NULL, item, false));
+    TEST_ASSERT_NULL(ci_setValuestring(NULL, "test"));
+    TEST_ASSERT_NULL(ci_setValuestring(corruptedString, "test"));
+    TEST_ASSERT_NULL(ci_setValuestring(item, NULL));
+    ci_minify(NULL);
     /* skipped because it is only used via a macro that checks for NULL */
-    /* ci_SetNumberHelper(NULL, 0); */
+    /* ci_setNumberHelper(NULL, 0); */
 
     /* restore corrupted item2 to delete it */
     item2->prev = originalPrev;
-    ci_Delete(corruptedString);
-    ci_Delete(array);
-    ci_Delete(item);
+    ci_delete(corruptedString);
+    ci_delete(array);
+    ci_delete(item);
 }
 
 static void cci_set_valuestring_should_return_null_if_strings_overlap(void)
@@ -494,16 +494,16 @@ static void cci_set_valuestring_should_return_null_if_strings_overlap(void)
     char* str;
     char* str2;
 
-    obj =  ci_Parse("\"foo0z\"");
+    obj =  ci_parse("\"foo0z\"");
     
-    str =  ci_SetValuestring(obj, "abcde");
+    str =  ci_setValuestring(obj, "abcde");
     str += 1;
     /* The string passed to strcpy overlap which is not allowed.*/
-    str2 = ci_SetValuestring(obj, str);
+    str2 = ci_setValuestring(obj, str);
     /* If it overlaps, the string will be messed up.*/
     TEST_ASSERT_TRUE(strcmp(str, "bcde") == 0);
     TEST_ASSERT_NULL(str2);
-    ci_Delete(obj);
+    ci_delete(obj);
 }
 
 static void *CI_CDECL failing_realloc(void *pointer, size_t size)
@@ -548,98 +548,98 @@ static void skip_utf8_bom_should_not_skip_bom_if_not_at_beginning(void)
 
 static void cci_get_string_value_should_get_a_string(void)
 {
-    ci *string = ci_CreateString("test");
-    ci *number = ci_CreateNumber(1);
+    ci *string = ci_createString("test");
+    ci *number = ci_createNumber(1);
 
-    TEST_ASSERT_TRUE(ci_GetStringValue(string) == string->valuestring);
-    TEST_ASSERT_NULL(ci_GetStringValue(number));
-    TEST_ASSERT_NULL(ci_GetStringValue(NULL));
+    TEST_ASSERT_TRUE(ci_getStringValue(string) == string->valuestring);
+    TEST_ASSERT_NULL(ci_getStringValue(number));
+    TEST_ASSERT_NULL(ci_getStringValue(NULL));
 
-    ci_Delete(number);
-    ci_Delete(string);
+    ci_delete(number);
+    ci_delete(string);
 }
 
 static void cci_get_number_value_should_get_a_number(void)
 {
-    ci *string = ci_CreateString("test");
-    ci *number = ci_CreateNumber(1);
+    ci *string = ci_createString("test");
+    ci *number = ci_createNumber(1);
 
-    TEST_ASSERT_EQUAL_DOUBLE(ci_GetNumberValue(number), number->valuedouble);
-    TEST_ASSERT_DOUBLE_IS_NAN(ci_GetNumberValue(string));
-    TEST_ASSERT_DOUBLE_IS_NAN(ci_GetNumberValue(NULL));
+    TEST_ASSERT_EQUAL_DOUBLE(ci_getNumberValue(number), number->valuedouble);
+    TEST_ASSERT_DOUBLE_IS_NAN(ci_getNumberValue(string));
+    TEST_ASSERT_DOUBLE_IS_NAN(ci_getNumberValue(NULL));
 
-    ci_Delete(number);
-    ci_Delete(string);
+    ci_delete(number);
+    ci_delete(string);
 }
 
 static void cci_create_string_reference_should_create_a_string_reference(void)
 {
     const char *string = "I am a string!";
 
-    ci *string_reference = ci_CreateStringReference(string);
+    ci *string_reference = ci_createStringReference(string);
     TEST_ASSERT_TRUE(string_reference->valuestring == string);
     TEST_ASSERT_EQUAL_INT(ci_IsReference | ci_String, string_reference->type);
 
-    ci_Delete(string_reference);
+    ci_delete(string_reference);
 }
 
 static void cci_create_object_reference_should_create_an_object_reference(void)
 {
     ci *number_reference = NULL;
-    ci *number_object = ci_CreateObject();
-    ci *number = ci_CreateNumber(42);
+    ci *number_object = ci_createObject();
+    ci *number = ci_createNumber(42);
     const char key[] = "number";
 
-    TEST_ASSERT_TRUE(ci_IsNumber(number));
-    TEST_ASSERT_TRUE(ci_IsObject(number_object));
-    ci_AddItemToObjectCS(number_object, key, number);
+    TEST_ASSERT_TRUE(ci_isNumber(number));
+    TEST_ASSERT_TRUE(ci_isObject(number_object));
+    ci_addItemToObjectCS(number_object, key, number);
 
-    number_reference = ci_CreateObjectReference(number);
+    number_reference = ci_createObjectReference(number);
     TEST_ASSERT_TRUE(number_reference->child == number);
     TEST_ASSERT_EQUAL_INT(ci_Object | ci_IsReference, number_reference->type);
 
-    ci_Delete(number_object);
-    ci_Delete(number_reference);
+    ci_delete(number_object);
+    ci_delete(number_reference);
 }
 
 static void cci_create_array_reference_should_create_an_array_reference(void)
 {
     ci *number_reference = NULL;
-    ci *number_array = ci_CreateArray();
-    ci *number = ci_CreateNumber(42);
+    ci *number_array = ci_createArray();
+    ci *number = ci_createNumber(42);
 
-    TEST_ASSERT_TRUE(ci_IsNumber(number));
-    TEST_ASSERT_TRUE(ci_IsArray(number_array));
-    ci_AddItemToArray(number_array, number);
+    TEST_ASSERT_TRUE(ci_isNumber(number));
+    TEST_ASSERT_TRUE(ci_isArray(number_array));
+    ci_addItemToArray(number_array, number);
 
-    number_reference = ci_CreateArrayReference(number);
+    number_reference = ci_createArrayReference(number);
     TEST_ASSERT_TRUE(number_reference->child == number);
     TEST_ASSERT_EQUAL_INT(ci_Array | ci_IsReference, number_reference->type);
 
-    ci_Delete(number_array);
-    ci_Delete(number_reference);
+    ci_delete(number_array);
+    ci_delete(number_reference);
 }
 
 static void cci_add_item_to_object_or_array_should_not_add_itself(void)
 {
-    ci *object = ci_CreateObject();
-    ci *array = ci_CreateArray();
+    ci *object = ci_createObject();
+    ci *array = ci_createArray();
     ci_bool flag = false;
 
-    flag = ci_AddItemToObject(object, "key", object);
+    flag = ci_addItemToObject(object, "key", object);
     TEST_ASSERT_FALSE_MESSAGE(flag, "add an object to itself should fail");
 
-    flag = ci_AddItemToArray(array, array);
+    flag = ci_addItemToArray(array, array);
     TEST_ASSERT_FALSE_MESSAGE(flag, "add an array to itself should fail");
 
-    ci_Delete(object);
-    ci_Delete(array);
+    ci_delete(object);
+    ci_delete(array);
 }
 
 static void cci_add_item_to_object_should_not_use_after_free_when_string_is_aliased(void)
 {
-    ci *object = ci_CreateObject();
-    ci *number = ci_CreateNumber(42);
+    ci *object = ci_createObject();
+    ci *number = ci_createNumber(42);
     char *name = (char *)ci_strdup((const unsigned char *)"number", &global_hooks);
 
     TEST_ASSERT_NOT_NULL(object);
@@ -650,9 +650,9 @@ static void cci_add_item_to_object_should_not_use_after_free_when_string_is_alia
 
     /* The following should not have a use after free
      * that would show up in valgrind or with AddressSanitizer */
-    ci_AddItemToObject(object, number->string, number);
+    ci_addItemToObject(object, number->string, number);
 
-    ci_Delete(object);
+    ci_delete(object);
 }
 
 static void cci_delete_item_from_array_should_not_broken_list_structure(void)
@@ -664,130 +664,130 @@ static void cci_delete_item_from_array_should_not_broken_list_structure(void)
     char *str2 = NULL;
     char *str3 = NULL;
 
-    ci *root = ci_Parse("{}");
+    ci *root = ci_parse("{}");
 
-    ci *array = ci_AddArrayToObject(root, "rd");
-    ci *item1 = ci_Parse("{\"a\":\"123\"}");
-    ci *item2 = ci_Parse("{\"b\":\"456\"}");
+    ci *array = ci_addArrayToObject(root, "rd");
+    ci *item1 = ci_parse("{\"a\":\"123\"}");
+    ci *item2 = ci_parse("{\"b\":\"456\"}");
 
-    ci_AddItemToArray(array, item1);
-    str1 = ci_PrintUnformatted(root);
+    ci_addItemToArray(array, item1);
+    str1 = ci_printUnformatted(root);
     TEST_ASSERT_EQUAL_STRING(expected_ci1, str1);
     free(str1);
 
-    ci_AddItemToArray(array, item2);
-    str2 = ci_PrintUnformatted(root);
+    ci_addItemToArray(array, item2);
+    str2 = ci_printUnformatted(root);
     TEST_ASSERT_EQUAL_STRING(expected_ci2, str2);
     free(str2);
 
     /* this should not broken list structure */
-    ci_DeleteItemFromArray(array, 0);
-    str3 = ci_PrintUnformatted(root);
+    ci_deleteItemFromArray(array, 0);
+    str3 = ci_printUnformatted(root);
     TEST_ASSERT_EQUAL_STRING(expected_ci3, str3);
     free(str3);
 
-    ci_Delete(root);
+    ci_delete(root);
 }
 
 static void cci_set_valuestring_to_object_should_not_leak_memory(void)
 {
-    ci *root = ci_Parse("{}");
+    ci *root = ci_parse("{}");
     const char *stringvalue = "valuestring could be changed safely";
     const char *reference_valuestring = "reference item should be freed by yourself";
     const char *short_valuestring = "shorter valuestring";
     const char *long_valuestring = "new valuestring which much longer than previous should be changed safely";
-    ci *item1 = ci_CreateString(stringvalue);
-    ci *item2 = ci_CreateStringReference(reference_valuestring);
+    ci *item1 = ci_createString(stringvalue);
+    ci *item2 = ci_createStringReference(reference_valuestring);
     char *ptr1 = NULL;
     char *return_value = NULL;
 
-    ci_AddItemToObject(root, "one", item1);
-    ci_AddItemToObject(root, "two", item2);
+    ci_addItemToObject(root, "one", item1);
+    ci_addItemToObject(root, "two", item2);
 
     ptr1 = item1->valuestring;
-    return_value = ci_SetValuestring(ci_GetObjectItem(root, "one"), short_valuestring);
+    return_value = ci_setValuestring(ci_getObjectItem(root, "one"), short_valuestring);
     TEST_ASSERT_NOT_NULL(return_value);
     TEST_ASSERT_EQUAL_PTR_MESSAGE(ptr1, return_value, "new valuestring shorter than old should not reallocate memory");
-    TEST_ASSERT_EQUAL_STRING(short_valuestring, ci_GetObjectItem(root, "one")->valuestring);
+    TEST_ASSERT_EQUAL_STRING(short_valuestring, ci_getObjectItem(root, "one")->valuestring);
 
     /* we needn't to free the original valuestring manually */
     ptr1 = item1->valuestring;
-    return_value = ci_SetValuestring(ci_GetObjectItem(root, "one"), long_valuestring);
+    return_value = ci_setValuestring(ci_getObjectItem(root, "one"), long_valuestring);
     TEST_ASSERT_NOT_NULL(return_value);
     TEST_ASSERT_NOT_EQUAL_MESSAGE(ptr1, return_value, "new valuestring longer than old should reallocate memory")
-    TEST_ASSERT_EQUAL_STRING(long_valuestring, ci_GetObjectItem(root, "one")->valuestring);
+    TEST_ASSERT_EQUAL_STRING(long_valuestring, ci_getObjectItem(root, "one")->valuestring);
 
-    return_value = ci_SetValuestring(ci_GetObjectItem(root, "two"), long_valuestring);
+    return_value = ci_setValuestring(ci_getObjectItem(root, "two"), long_valuestring);
     TEST_ASSERT_NULL_MESSAGE(return_value, "valuestring of reference object should not be changed");
-    TEST_ASSERT_EQUAL_STRING(reference_valuestring, ci_GetObjectItem(root, "two")->valuestring);
+    TEST_ASSERT_EQUAL_STRING(reference_valuestring, ci_getObjectItem(root, "two")->valuestring);
 
-    ci_Delete(root);
+    ci_delete(root);
 }
 
 static void cci_set_bool_value_must_not_break_objects(void)
 {
     ci *bobj, *sobj, *oobj, *refobj = NULL;
 
-    TEST_ASSERT_TRUE((ci_SetBoolValue(refobj, 1) == ci_Invalid));
+    TEST_ASSERT_TRUE((ci_setBoolValue(refobj, 1) == ci_Invalid));
 
-    bobj = ci_CreateFalse();
-    TEST_ASSERT_TRUE(ci_IsFalse(bobj));
-    TEST_ASSERT_TRUE((ci_SetBoolValue(bobj, 1) == ci_True));
-    TEST_ASSERT_TRUE(ci_IsTrue(bobj));
-    ci_SetBoolValue(bobj, 1);
-    TEST_ASSERT_TRUE(ci_IsTrue(bobj));
-    TEST_ASSERT_TRUE((ci_SetBoolValue(bobj, 0) == ci_False));
-    TEST_ASSERT_TRUE(ci_IsFalse(bobj));
-    ci_SetBoolValue(bobj, 0);
-    TEST_ASSERT_TRUE(ci_IsFalse(bobj));
+    bobj = ci_createFalse();
+    TEST_ASSERT_TRUE(ci_isFalse(bobj));
+    TEST_ASSERT_TRUE((ci_setBoolValue(bobj, 1) == ci_True));
+    TEST_ASSERT_TRUE(ci_isTrue(bobj));
+    ci_setBoolValue(bobj, 1);
+    TEST_ASSERT_TRUE(ci_isTrue(bobj));
+    TEST_ASSERT_TRUE((ci_setBoolValue(bobj, 0) == ci_False));
+    TEST_ASSERT_TRUE(ci_isFalse(bobj));
+    ci_setBoolValue(bobj, 0);
+    TEST_ASSERT_TRUE(ci_isFalse(bobj));
 
-    sobj = ci_CreateString("test");
-    TEST_ASSERT_TRUE(ci_IsString(sobj));
-    ci_SetBoolValue(sobj, 1);
-    TEST_ASSERT_TRUE(ci_IsString(sobj));
-    ci_SetBoolValue(sobj, 0);
-    TEST_ASSERT_TRUE(ci_IsString(sobj));
+    sobj = ci_createString("test");
+    TEST_ASSERT_TRUE(ci_isString(sobj));
+    ci_setBoolValue(sobj, 1);
+    TEST_ASSERT_TRUE(ci_isString(sobj));
+    ci_setBoolValue(sobj, 0);
+    TEST_ASSERT_TRUE(ci_isString(sobj));
 
-    oobj = ci_CreateObject();
-    TEST_ASSERT_TRUE(ci_IsObject(oobj));
-    ci_SetBoolValue(oobj, 1);
-    TEST_ASSERT_TRUE(ci_IsObject(oobj));
-    ci_SetBoolValue(oobj, 0);
-    TEST_ASSERT_TRUE(ci_IsObject(oobj));
+    oobj = ci_createObject();
+    TEST_ASSERT_TRUE(ci_isObject(oobj));
+    ci_setBoolValue(oobj, 1);
+    TEST_ASSERT_TRUE(ci_isObject(oobj));
+    ci_setBoolValue(oobj, 0);
+    TEST_ASSERT_TRUE(ci_isObject(oobj));
 
-    refobj = ci_CreateStringReference("conststring");
-    TEST_ASSERT_TRUE(ci_IsString(refobj));
+    refobj = ci_createStringReference("conststring");
+    TEST_ASSERT_TRUE(ci_isString(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_SetBoolValue(refobj, 1);
-    TEST_ASSERT_TRUE(ci_IsString(refobj));
+    ci_setBoolValue(refobj, 1);
+    TEST_ASSERT_TRUE(ci_isString(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_SetBoolValue(refobj, 0);
-    TEST_ASSERT_TRUE(ci_IsString(refobj));
+    ci_setBoolValue(refobj, 0);
+    TEST_ASSERT_TRUE(ci_isString(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_Delete(refobj);
+    ci_delete(refobj);
 
-    refobj = ci_CreateObjectReference(oobj);
-    TEST_ASSERT_TRUE(ci_IsObject(refobj));
+    refobj = ci_createObjectReference(oobj);
+    TEST_ASSERT_TRUE(ci_isObject(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_SetBoolValue(refobj, 1);
-    TEST_ASSERT_TRUE(ci_IsObject(refobj));
+    ci_setBoolValue(refobj, 1);
+    TEST_ASSERT_TRUE(ci_isObject(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_SetBoolValue(refobj, 0);
-    TEST_ASSERT_TRUE(ci_IsObject(refobj));
+    ci_setBoolValue(refobj, 0);
+    TEST_ASSERT_TRUE(ci_isObject(refobj));
     TEST_ASSERT_TRUE(refobj->type & ci_IsReference);
-    ci_Delete(refobj);
+    ci_delete(refobj);
 
-    ci_Delete(oobj);
-    ci_Delete(bobj);
-    ci_Delete(sobj);
+    ci_delete(oobj);
+    ci_delete(bobj);
+    ci_delete(sobj);
 }
 
 int CI_CDECL main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(cci_array_foreach_should_loop_over_arrays);
-    RUN_TEST(cci_array_foreach_should_not_dereference_null_pointer);
+    RUN_TEST(cci_Array_foreach_should_loop_over_arrays);
+    RUN_TEST(cci_Array_foreach_should_not_dereference_null_pointer);
     RUN_TEST(cci_get_object_item_should_get_object_items);
     RUN_TEST(cci_get_object_item_case_sensitive_should_get_object_items);
     RUN_TEST(cci_get_object_item_should_not_crash_with_array);

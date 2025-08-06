@@ -57,60 +57,60 @@ static char* create_monitor(void)
     ci *height = NULL;
     size_t index = 0;
 
-    ci *monitor = ci_CreateObject();
+    ci *monitor = ci_createObject();
     if (monitor == NULL)
     {
         goto end;
     }
 
-    name = ci_CreateString("Awesome 4K");
+    name = ci_createString("Awesome 4K");
     if (name == NULL)
     {
         goto end;
     }
     /* after creation was successful, immediately add it to the monitor,
      * thereby transferring ownership of the pointer to it */
-    ci_AddItemToObject(monitor, "name", name);
+    ci_addItemToObject(monitor, "name", name);
 
-    resolutions = ci_CreateArray();
+    resolutions = ci_createArray();
     if (resolutions == NULL)
     {
         goto end;
     }
-    ci_AddItemToObject(monitor, "resolutions", resolutions);
+    ci_addItemToObject(monitor, "resolutions", resolutions);
 
     for (index = 0; index < (sizeof(resolution_numbers) / (2 * sizeof(int))); ++index)
     {
-        resolution = ci_CreateObject();
+        resolution = ci_createObject();
         if (resolution == NULL)
         {
             goto end;
         }
-        ci_AddItemToArray(resolutions, resolution);
+        ci_addItemToArray(resolutions, resolution);
 
-        width = ci_CreateNumber(resolution_numbers[index][0]);
+        width = ci_createNumber(resolution_numbers[index][0]);
         if (width == NULL)
         {
             goto end;
         }
-        ci_AddItemToObject(resolution, "width", width);
+        ci_addItemToObject(resolution, "width", width);
 
-        height = ci_CreateNumber(resolution_numbers[index][1]);
+        height = ci_createNumber(resolution_numbers[index][1]);
         if (height == NULL)
         {
             goto end;
         }
-        ci_AddItemToObject(resolution, "height", height);
+        ci_addItemToObject(resolution, "height", height);
     }
 
-    string = ci_Print(monitor);
+    string = ci_print(monitor);
     if (string == NULL)
     {
         fprintf(stderr, "Failed to print monitor.\n");
     }
 
 end:
-    ci_Delete(monitor);
+    ci_delete(monitor);
     return string;
 }
 
@@ -125,14 +125,14 @@ static char *create_monitor_with_helpers(void)
     ci *resolutions = NULL;
     size_t index = 0;
 
-    ci *monitor = ci_CreateObject();
+    ci *monitor = ci_createObject();
 
-    if (ci_AddStringToObject(monitor, "name", "Awesome 4K") == NULL)
+    if (ci_addStringToObject(monitor, "name", "Awesome 4K") == NULL)
     {
         goto end;
     }
 
-    resolutions = ci_AddArrayToObject(monitor, "resolutions");
+    resolutions = ci_addArrayToObject(monitor, "resolutions");
     if (resolutions == NULL)
     {
         goto end;
@@ -140,28 +140,28 @@ static char *create_monitor_with_helpers(void)
 
     for (index = 0; index < (sizeof(resolution_numbers) / (2 * sizeof(int))); ++index)
     {
-        ci *resolution = ci_CreateObject();
+        ci *resolution = ci_createObject();
 
-        if (ci_AddNumberToObject(resolution, "width", resolution_numbers[index][0]) == NULL)
+        if (ci_addNumberToObject(resolution, "width", resolution_numbers[index][0]) == NULL)
         {
             goto end;
         }
 
-        if(ci_AddNumberToObject(resolution, "height", resolution_numbers[index][1]) == NULL)
+        if(ci_addNumberToObject(resolution, "height", resolution_numbers[index][1]) == NULL)
         {
             goto end;
         }
 
-        ci_AddItemToArray(resolutions, resolution);
+        ci_addItemToArray(resolutions, resolution);
     }
 
-    string = ci_Print(monitor);
+    string = ci_print(monitor);
     if (string == NULL) {
         fprintf(stderr, "Failed to print monitor.\n");
     }
 
 end:
-    ci_Delete(monitor);
+    ci_delete(monitor);
     return string;
 }
 
@@ -172,10 +172,10 @@ static int supports_full_hd(const char * const monitor)
     const ci *resolutions = NULL;
     const ci *name = NULL;
     int status = 0;
-    ci *monitor_ci = ci_Parse(monitor);
+    ci *monitor_ci = ci_parse(monitor);
     if (monitor_ci == NULL)
     {
-        const char *error_ptr = ci_GetErrorPtr();
+        const char *error_ptr = ci_getErrorPtr();
         if (error_ptr != NULL)
         {
             fprintf(stderr, "Error before: %s\n", error_ptr);
@@ -184,19 +184,19 @@ static int supports_full_hd(const char * const monitor)
         goto end;
     }
 
-    name = ci_GetObjectItemCaseSensitive(monitor_ci, "name");
-    if (ci_IsString(name) && (name->valuestring != NULL))
+    name = ci_getObjectItemCaseSensitive(monitor_ci, "name");
+    if (ci_isString(name) && (name->valuestring != NULL))
     {
         printf("Checking monitor \"%s\"\n", name->valuestring);
     }
 
-    resolutions = ci_GetObjectItemCaseSensitive(monitor_ci, "resolutions");
+    resolutions = ci_getObjectItemCaseSensitive(monitor_ci, "resolutions");
     ci_ArrayForEach(resolution, resolutions)
     {
-        ci *width = ci_GetObjectItemCaseSensitive(resolution, "width");
-        ci *height = ci_GetObjectItemCaseSensitive(resolution, "height");
+        ci *width = ci_getObjectItemCaseSensitive(resolution, "width");
+        ci *height = ci_getObjectItemCaseSensitive(resolution, "height");
 
-        if (!ci_IsNumber(width) || !ci_IsNumber(height))
+        if (!ci_isNumber(width) || !ci_isNumber(height))
         {
             status = 0;
             goto end;
@@ -210,7 +210,7 @@ static int supports_full_hd(const char * const monitor)
     }
 
 end:
-    ci_Delete(monitor_ci);
+    ci_delete(monitor_ci);
     return status;
 }
 
