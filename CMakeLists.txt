@@ -279,7 +279,6 @@ if(ENABLE_LOCALES)
 endif()
 
 add_subdirectory(tests)
-add_subdirectory(fuzzing)
 
 add_fuzz_test(fuzz fuzz.cpp)
 target_link_libraries(fuzz PRIVATE ${CI_LIB})
