@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -28,36 +28,36 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static cJSON item[1];
+static ci item[1];
 
-static void assert_is_array(cJSON *array_item)
+static void assert_is_array(ci *array_item)
 {
     TEST_ASSERT_NOT_NULL_MESSAGE(array_item, "Item is NULL.");
 
     assert_not_in_list(array_item);
-    assert_has_type(array_item, cJSON_Array);
+    assert_has_type(array_item, ci_Array);
     assert_has_no_reference(array_item);
     assert_has_no_const_string(array_item);
     assert_has_no_valuestring(array_item);
     assert_has_no_string(array_item);
 }
 
-static void assert_not_array(const char *json)
+static void assert_not_array(const char *ciJ)
 {
     parse_buffer buffer = { 0, 0, 0, 0, { 0, 0, 0 } };
-    buffer.content = (const unsigned char*)json;
-    buffer.length = strlen(json) + sizeof("");
+    buffer.content = (const unsigned char*)ciJ;
+    buffer.length = strlen(ciJ) + sizeof("");
     buffer.hooks = global_hooks;
 
     TEST_ASSERT_FALSE(parse_array(item, &buffer));
     assert_is_invalid(item);
 }
 
-static void assert_parse_array(const char *json)
+static void assert_parse_array(const char *ciJ)
 {
     parse_buffer buffer = { 0, 0, 0, 0, { 0, 0, 0 } };
-    buffer.content = (const unsigned char*)json;
-    buffer.length = strlen(json) + sizeof("");
+    buffer.content = (const unsigned char*)ciJ;
+    buffer.length = strlen(ciJ) + sizeof("");
     buffer.hooks = global_hooks;
 
     TEST_ASSERT_TRUE(parse_array(item, &buffer));
@@ -79,25 +79,25 @@ static void parse_array_should_parse_arrays_with_one_element(void)
 
     assert_parse_array("[1]");
     assert_has_child(item);
-    assert_has_type(item->child, cJSON_Number);
+    assert_has_type(item->child, ci_Number);
     reset(item);
 
     assert_parse_array("[\"hello!\"]");
     assert_has_child(item);
-    assert_has_type(item->child, cJSON_String);
+    assert_has_type(item->child, ci_String);
     TEST_ASSERT_EQUAL_STRING("hello!", item->child->valuestring);
     reset(item);
 
     assert_parse_array("[[]]");
     assert_has_child(item);
     TEST_ASSERT_NOT_NULL(item->child);
-    assert_has_type(item->child, cJSON_Array);
+    assert_has_type(item->child, ci_Array);
     assert_has_no_child(item->child);
     reset(item);
 
     assert_parse_array("[null]");
     assert_has_child(item);
-    assert_has_type(item->child, cJSON_NULL);
+    assert_has_type(item->child, ci_NULL);
     reset(item);
 }
 
@@ -108,23 +108,23 @@ static void parse_array_should_parse_arrays_with_multiple_elements(void)
     TEST_ASSERT_NOT_NULL(item->child->next);
     TEST_ASSERT_NOT_NULL(item->child->next->next);
     TEST_ASSERT_NULL(item->child->next->next->next);
-    assert_has_type(item->child, cJSON_Number);
-    assert_has_type(item->child->next, cJSON_Number);
-    assert_has_type(item->child->next->next, cJSON_Number);
+    assert_has_type(item->child, ci_Number);
+    assert_has_type(item->child->next, ci_Number);
+    assert_has_type(item->child->next->next, ci_Number);
     reset(item);
 
     {
         size_t i = 0;
-        cJSON *node = NULL;
+        ci *node = NULL;
         int expected_types[7] =
         {
-            cJSON_Number,
-            cJSON_NULL,
-            cJSON_True,
-            cJSON_False,
-            cJSON_Array,
-            cJSON_String,
-            cJSON_Object
+            ci_Number,
+            ci_NULL,
+            ci_True,
+            ci_False,
+            ci_Array,
+            ci_String,
+            ci_Object
         };
         assert_parse_array("[1, null, true, false, [], \"hello\", {}]");
 
@@ -153,10 +153,10 @@ static void parse_array_should_not_parse_non_arrays(void)
     assert_not_array("\"[]hello world!\n\"");
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
-    /* initialize cJSON item */
-    memset(item, 0, sizeof(cJSON));
+    /* initialize ci item */
+    memset(item, 0, sizeof(ci));
 
     UNITY_BEGIN();
     RUN_TEST(parse_array_should_parse_empty_arrays);

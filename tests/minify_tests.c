@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2019 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2019 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -29,19 +29,19 @@
 #include "common.h"
 
 
-static void cjson_minify_should_not_overflow_buffer(void)
+static void cci_minify_should_not_overflow_buffer(void)
 {
     char unclosed_multiline_comment[] = "/* bla";
     char pending_escape[] = "\"\\";
 
-    cJSON_Minify(unclosed_multiline_comment);
+    ci_Minify(unclosed_multiline_comment);
     TEST_ASSERT_EQUAL_STRING("", unclosed_multiline_comment);
 
-    cJSON_Minify(pending_escape);
+    ci_Minify(pending_escape);
     TEST_ASSERT_EQUAL_STRING("\"\\", pending_escape);
 }
 
-static void cjson_minify_should_remove_single_line_comments(void)
+static void cci_minify_should_remove_single_line_comments(void)
 {
     const char to_minify[] = "{// this is {} \"some kind\" of [] comment /*, don't you see\n}";
 
@@ -49,13 +49,13 @@ static void cjson_minify_should_remove_single_line_comments(void)
     TEST_ASSERT_NOT_NULL(minified);
     strcpy(minified, to_minify);
 
-    cJSON_Minify(minified);
+    ci_Minify(minified);
     TEST_ASSERT_EQUAL_STRING("{}", minified);
 
     free(minified);
 }
 
-static void cjson_minify_should_remove_spaces(void)
+static void cci_minify_should_remove_spaces(void)
 {
     const char to_minify[] = "{ \"key\":\ttrue\r\n    }";
 
@@ -63,13 +63,13 @@ static void cjson_minify_should_remove_spaces(void)
     TEST_ASSERT_NOT_NULL(minified);
     strcpy(minified, to_minify);
 
-    cJSON_Minify(minified);
+    ci_Minify(minified);
     TEST_ASSERT_EQUAL_STRING("{\"key\":true}", minified);
 
     free(minified);
 }
 
-static void cjson_minify_should_remove_multiline_comments(void)
+static void cci_minify_should_remove_multiline_comments(void)
 {
     const char to_minify[] = "{/* this is\n a /* multi\n //line \n {comment \"\\\" */}";
 
@@ -77,13 +77,13 @@ static void cjson_minify_should_remove_multiline_comments(void)
     TEST_ASSERT_NOT_NULL(minified);
     strcpy(minified, to_minify);
 
-    cJSON_Minify(minified);
+    ci_Minify(minified);
     TEST_ASSERT_EQUAL_STRING("{}", minified);
 
     free(minified);
 }
 
-static void cjson_minify_should_not_modify_strings(void)
+static void cci_minify_should_not_modify_strings(void)
 {
     const char to_minify[] = "\"this is a string \\\" \\t bla\"";
 
@@ -91,13 +91,13 @@ static void cjson_minify_should_not_modify_strings(void)
     TEST_ASSERT_NOT_NULL(minified);
     strcpy(minified, to_minify);
 
-    cJSON_Minify(minified);
+    ci_Minify(minified);
     TEST_ASSERT_EQUAL_STRING(to_minify, minified);
 
     free(minified);
 }
 
-static void cjson_minify_should_minify_json(void) {
+static void cci_minify_should_minify_ci(void) {
     const char to_minify[] =
             "{\n"
             "    \"glossary\": { // comment\n"
@@ -146,29 +146,29 @@ static void cjson_minify_should_minify_json(void) {
     char *buffer = (char*) malloc(sizeof(to_minify));
     strcpy(buffer, to_minify);
 
-    cJSON_Minify(buffer);
+    ci_Minify(buffer);
     TEST_ASSERT_EQUAL_STRING(minified, buffer);
 
     free(buffer);
 }
 
-static void cjson_minify_should_not_loop_infinitely(void) {
+static void cci_minify_should_not_loop_infinitely(void) {
     char string[] = { '8', ' ', '/', ' ', '5', '\n', '\0' };
     /* this should not be an infinite loop */
-    cJSON_Minify(string);
+    ci_Minify(string);
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(cjson_minify_should_not_overflow_buffer);
-    RUN_TEST(cjson_minify_should_minify_json);
-    RUN_TEST(cjson_minify_should_remove_single_line_comments);
-    RUN_TEST(cjson_minify_should_remove_multiline_comments);
-    RUN_TEST(cjson_minify_should_remove_spaces);
-    RUN_TEST(cjson_minify_should_not_modify_strings);
-    RUN_TEST(cjson_minify_should_not_loop_infinitely);
+    RUN_TEST(cci_minify_should_not_overflow_buffer);
+    RUN_TEST(cci_minify_should_minify_ci);
+    RUN_TEST(cci_minify_should_remove_single_line_comments);
+    RUN_TEST(cci_minify_should_remove_multiline_comments);
+    RUN_TEST(cci_minify_should_remove_spaces);
+    RUN_TEST(cci_minify_should_not_modify_strings);
+    RUN_TEST(cci_minify_should_not_loop_infinitely);
 
     return UNITY_END();
 }

@@ -6,16 +6,16 @@
 extern "C" {
 #endif
 
-#include "../cJSON.h"
+#include "../ci.h"
 
 int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size); /* required by C89 */
 
 int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
-    cJSON *json;
+    ci *ciJ;
     size_t offset = 4;
     unsigned char *copied;
-    char *printed_json = NULL;
+    char *printed_ci = NULL;
     int minify, require_termination, formatted, buffered;
 
 
@@ -31,28 +31,28 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
     formatted           = data[2] == '1' ? 1 : 0;
     buffered            = data[3] == '1' ? 1 : 0;
 
-    json = cJSON_ParseWithOpts((const char*)data + offset, NULL, require_termination);
+    ciJ = ci_ParseWithOpts((const char*)data + offset, NULL, require_termination);
 
-    if(json == NULL) return 0;
+    if(ciJ == NULL) return 0;
 
     if(buffered)
     {
-        printed_json = cJSON_PrintBuffered(json, 1, formatted);
+        printed_ci = ci_PrintBuffered(ciJ, 1, formatted);
     }
     else
     {
         /* unbuffered printing */
         if(formatted)
         {
-            printed_json = cJSON_Print(json);
+            printed_ci = ci_Print(ciJ);
         }
         else
         {
-            printed_json = cJSON_PrintUnformatted(json);
+            printed_ci = ci_PrintUnformatted(ciJ);
         }
     }
 
-    if(printed_json != NULL) free(printed_json);
+    if(printed_ci != NULL) free(printed_ci);
 
     if(minify)
     {
@@ -61,12 +61,12 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 
         memcpy(copied, data, size);
 
-        cJSON_Minify((char*)copied + offset);
+        ci_Minify((char*)copied + offset);
 
         free(copied);
     }
 
-    cJSON_Delete(json);
+    ci_Delete(ciJ);
 
     return 0;
 }

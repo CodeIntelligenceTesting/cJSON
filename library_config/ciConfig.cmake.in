@@ -1,0 +1,29 @@
+# Whether the utils lib was build.
+set(CI_UTILS_FOUND @ENABLE_CI_UTILS@)
+
+# The include directories used by ci
+set(CI_INCLUDE_DIRS "@CMAKE_INSTALL_FULL_INCLUDEDIR@")
+set(CI_INCLUDE_DIR "@CMAKE_INSTALL_FULL_INCLUDEDIR@")
+
+get_filename_component(_dir "${CMAKE_CURRENT_LIST_FILE}" PATH)
+
+# The ci library
+set(CI_LIBRARY "@CI_LIB@")
+if(@ENABLE_TARGET_EXPORT@)
+  # Include the target
+  include("${_dir}/cci.cmake")
+endif()
+
+if(CI_UTILS_FOUND)
+  # The ci utils library
+  set(CI_UTILS_LIBRARY @CI_UTILS_LIB@)
+  # All ci libraries
+  set(CI_LIBRARIES "@CI_UTILS_LIB@" "@CI_LIB@")
+  if(@ENABLE_TARGET_EXPORT@)
+    # Include the target
+    include("${_dir}/cci_utils.cmake")
+  endif()
+else()
+  # All ci libraries
+  set(CI_LIBRARIES "@CI_LIB@")
+endif()

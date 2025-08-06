@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../cJSON.h"
+#include "../ci.h"
 
 static char *read_file(const char *filename)
 {
@@ -85,10 +85,10 @@ cleanup:
 int main(int argc, char** argv)
 {
     const char *filename = NULL;
-    cJSON *item = NULL;
-    char *json = NULL;
+    ci *item = NULL;
+    char *ci = NULL;
     int status = EXIT_FAILURE;
-    char *printed_json = NULL;
+    char *printed_ci = NULL;
 
     if ((argc < 2) || (argc > 3))
     {
@@ -107,13 +107,13 @@ int main(int argc, char** argv)
 #endif
     status = EXIT_SUCCESS;
 
-    json = read_file(filename);
-    if ((json == NULL) || (json[0] == '\0') || (json[1] == '\0'))
+    ci = read_file(filename);
+    if ((ci == NULL) || (ci[0] == '\0') || (ci[1] == '\0'))
     {
         status = EXIT_FAILURE;
         goto cleanup;
     }
-    item = cJSON_Parse(json + 2);
+    item = ci_Parse(ci + 2);
     if (item == NULL)
     {
         goto cleanup;
@@ -122,51 +122,51 @@ int main(int argc, char** argv)
     if ((argc == 3) && (strncmp(argv[2], "yes", 3) == 0))
     {
         int do_format = 0;
-        if (json[1] == 'f')
+        if (ci[1] == 'f')
         {
             do_format = 1;
         }
 
-        if (json[0] == 'b')
+        if (ci[0] == 'b')
         {
             /* buffered printing */
-            printed_json = cJSON_PrintBuffered(item, 1, do_format);
+            printed_ci = ci_PrintBuffered(item, 1, do_format);
         }
         else
         {
             /* unbuffered printing */
             if (do_format)
             {
-                printed_json = cJSON_Print(item);
+                printed_ci = ci_Print(item);
             }
             else
             {
-                printed_json = cJSON_PrintUnformatted(item);
+                printed_ci = ci_PrintUnformatted(item);
             }
         }
-        if (printed_json == NULL)
+        if (printed_ci == NULL)
         {
             status = EXIT_FAILURE;
             goto cleanup;
         }
-        printf("%s\n", printed_json);
+        printf("%s\n", printed_ci);
     }
 
 cleanup:
     if (item != NULL)
     {
-        cJSON_Delete(item);
+        ci_Delete(item);
         item = NULL;
     }
-    if (json != NULL)
+    if (ci != NULL)
     {
-        free(json);
-        json = NULL;
+        free(ci);
+        ci = NULL;
     }
-    if (printed_json != NULL)
+    if (printed_ci != NULL)
     {
-        free(printed_json);
-        printed_json = NULL;
+        free(printed_ci);
+        printed_ci = NULL;
     }
 #if __AFL_HAVE_MANUAL_CONTROL
     }

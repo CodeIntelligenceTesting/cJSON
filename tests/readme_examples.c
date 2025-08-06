@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -28,7 +28,7 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static const char *json = "{\n\
+static const char *ciJ = "{\n\
 \t\"name\":\t\"Awesome 4K\",\n\
 \t\"resolutions\":\t[{\n\
 \t\t\t\"width\":\t1280,\n\
@@ -50,67 +50,67 @@ static char* create_monitor(void)
         {3840, 2160}
     };
     char *string = NULL;
-    cJSON *name = NULL;
-    cJSON *resolutions = NULL;
-    cJSON *resolution = NULL;
-    cJSON *width = NULL;
-    cJSON *height = NULL;
+    ci *name = NULL;
+    ci *resolutions = NULL;
+    ci *resolution = NULL;
+    ci *width = NULL;
+    ci *height = NULL;
     size_t index = 0;
 
-    cJSON *monitor = cJSON_CreateObject();
+    ci *monitor = ci_CreateObject();
     if (monitor == NULL)
     {
         goto end;
     }
 
-    name = cJSON_CreateString("Awesome 4K");
+    name = ci_CreateString("Awesome 4K");
     if (name == NULL)
     {
         goto end;
     }
     /* after creation was successful, immediately add it to the monitor,
      * thereby transferring ownership of the pointer to it */
-    cJSON_AddItemToObject(monitor, "name", name);
+    ci_AddItemToObject(monitor, "name", name);
 
-    resolutions = cJSON_CreateArray();
+    resolutions = ci_CreateArray();
     if (resolutions == NULL)
     {
         goto end;
     }
-    cJSON_AddItemToObject(monitor, "resolutions", resolutions);
+    ci_AddItemToObject(monitor, "resolutions", resolutions);
 
     for (index = 0; index < (sizeof(resolution_numbers) / (2 * sizeof(int))); ++index)
     {
-        resolution = cJSON_CreateObject();
+        resolution = ci_CreateObject();
         if (resolution == NULL)
         {
             goto end;
         }
-        cJSON_AddItemToArray(resolutions, resolution);
+        ci_AddItemToArray(resolutions, resolution);
 
-        width = cJSON_CreateNumber(resolution_numbers[index][0]);
+        width = ci_CreateNumber(resolution_numbers[index][0]);
         if (width == NULL)
         {
             goto end;
         }
-        cJSON_AddItemToObject(resolution, "width", width);
+        ci_AddItemToObject(resolution, "width", width);
 
-        height = cJSON_CreateNumber(resolution_numbers[index][1]);
+        height = ci_CreateNumber(resolution_numbers[index][1]);
         if (height == NULL)
         {
             goto end;
         }
-        cJSON_AddItemToObject(resolution, "height", height);
+        ci_AddItemToObject(resolution, "height", height);
     }
 
-    string = cJSON_Print(monitor);
+    string = ci_Print(monitor);
     if (string == NULL)
     {
         fprintf(stderr, "Failed to print monitor.\n");
     }
 
 end:
-    cJSON_Delete(monitor);
+    ci_Delete(monitor);
     return string;
 }
 
@@ -122,17 +122,17 @@ static char *create_monitor_with_helpers(void)
         {3840, 2160}
     };
     char *string = NULL;
-    cJSON *resolutions = NULL;
+    ci *resolutions = NULL;
     size_t index = 0;
 
-    cJSON *monitor = cJSON_CreateObject();
+    ci *monitor = ci_CreateObject();
 
-    if (cJSON_AddStringToObject(monitor, "name", "Awesome 4K") == NULL)
+    if (ci_AddStringToObject(monitor, "name", "Awesome 4K") == NULL)
     {
         goto end;
     }
 
-    resolutions = cJSON_AddArrayToObject(monitor, "resolutions");
+    resolutions = ci_AddArrayToObject(monitor, "resolutions");
     if (resolutions == NULL)
     {
         goto end;
@@ -140,42 +140,42 @@ static char *create_monitor_with_helpers(void)
 
     for (index = 0; index < (sizeof(resolution_numbers) / (2 * sizeof(int))); ++index)
     {
-        cJSON *resolution = cJSON_CreateObject();
+        ci *resolution = ci_CreateObject();
 
-        if (cJSON_AddNumberToObject(resolution, "width", resolution_numbers[index][0]) == NULL)
+        if (ci_AddNumberToObject(resolution, "width", resolution_numbers[index][0]) == NULL)
         {
             goto end;
         }
 
-        if(cJSON_AddNumberToObject(resolution, "height", resolution_numbers[index][1]) == NULL)
+        if(ci_AddNumberToObject(resolution, "height", resolution_numbers[index][1]) == NULL)
         {
             goto end;
         }
 
-        cJSON_AddItemToArray(resolutions, resolution);
+        ci_AddItemToArray(resolutions, resolution);
     }
 
-    string = cJSON_Print(monitor);
+    string = ci_Print(monitor);
     if (string == NULL) {
         fprintf(stderr, "Failed to print monitor.\n");
     }
 
 end:
-    cJSON_Delete(monitor);
+    ci_Delete(monitor);
     return string;
 }
 
 /* return 1 if the monitor supports full hd, 0 otherwise */
 static int supports_full_hd(const char * const monitor)
 {
-    const cJSON *resolution = NULL;
-    const cJSON *resolutions = NULL;
-    const cJSON *name = NULL;
+    const ci *resolution = NULL;
+    const ci *resolutions = NULL;
+    const ci *name = NULL;
     int status = 0;
-    cJSON *monitor_json = cJSON_Parse(monitor);
-    if (monitor_json == NULL)
+    ci *monitor_ci = ci_Parse(monitor);
+    if (monitor_ci == NULL)
     {
-        const char *error_ptr = cJSON_GetErrorPtr();
+        const char *error_ptr = ci_GetErrorPtr();
         if (error_ptr != NULL)
         {
             fprintf(stderr, "Error before: %s\n", error_ptr);
@@ -184,19 +184,19 @@ static int supports_full_hd(const char * const monitor)
         goto end;
     }
 
-    name = cJSON_GetObjectItemCaseSensitive(monitor_json, "name");
-    if (cJSON_IsString(name) && (name->valuestring != NULL))
+    name = ci_GetObjectItemCaseSensitive(monitor_ci, "name");
+    if (ci_IsString(name) && (name->valuestring != NULL))
     {
         printf("Checking monitor \"%s\"\n", name->valuestring);
     }
 
-    resolutions = cJSON_GetObjectItemCaseSensitive(monitor_json, "resolutions");
-    cJSON_ArrayForEach(resolution, resolutions)
+    resolutions = ci_GetObjectItemCaseSensitive(monitor_ci, "resolutions");
+    ci_ArrayForEach(resolution, resolutions)
     {
-        cJSON *width = cJSON_GetObjectItemCaseSensitive(resolution, "width");
-        cJSON *height = cJSON_GetObjectItemCaseSensitive(resolution, "height");
+        ci *width = ci_GetObjectItemCaseSensitive(resolution, "width");
+        ci *height = ci_GetObjectItemCaseSensitive(resolution, "height");
 
-        if (!cJSON_IsNumber(width) || !cJSON_IsNumber(height))
+        if (!ci_IsNumber(width) || !ci_IsNumber(height))
         {
             status = 0;
             goto end;
@@ -210,7 +210,7 @@ static int supports_full_hd(const char * const monitor)
     }
 
 end:
-    cJSON_Delete(monitor_json);
+    ci_Delete(monitor_ci);
     return status;
 }
 
@@ -218,7 +218,7 @@ static void create_monitor_should_create_a_monitor(void)
 {
     char *monitor = create_monitor();
 
-    TEST_ASSERT_EQUAL_STRING(monitor, json);
+    TEST_ASSERT_EQUAL_STRING(monitor, ciJ);
 
     free(monitor);
 }
@@ -227,7 +227,7 @@ static void create_monitor_with_helpers_should_create_a_monitor(void)
 {
     char *monitor = create_monitor_with_helpers();
 
-    TEST_ASSERT_EQUAL_STRING(json, monitor);
+    TEST_ASSERT_EQUAL_STRING(ciJ, monitor);
 
     free(monitor);
 }
@@ -242,11 +242,11 @@ static void supports_full_hd_should_check_for_full_hd_support(void)
 \t\t}]\n\
 }";
 
-    TEST_ASSERT(supports_full_hd(json));
+    TEST_ASSERT(supports_full_hd(ciJ));
     TEST_ASSERT_FALSE(supports_full_hd(monitor_without_hd));
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
     UNITY_BEGIN();
 

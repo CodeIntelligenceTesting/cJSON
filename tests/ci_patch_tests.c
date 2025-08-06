@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -27,40 +27,40 @@
 #include "unity/examples/unity_config.h"
 #include "unity/src/unity.h"
 #include "common.h"
-#include "../cJSON_Utils.h"
+#include "../ci_Utils.h"
 
-static cJSON *parse_test_file(const char * const filename)
+static ci *parse_test_file(const char * const filename)
 {
     char *file = NULL;
-    cJSON *json = NULL;
+    ci *ci = NULL;
 
     file = read_file(filename);
     TEST_ASSERT_NOT_NULL_MESSAGE(file, "Failed to read file.");
 
-    json = cJSON_Parse(file);
-    TEST_ASSERT_NOT_NULL_MESSAGE(json, "Failed to parse test json.");
-    TEST_ASSERT_TRUE_MESSAGE(cJSON_IsArray(json), "Json is not an array.");
+    ci = ci_Parse(file);
+    TEST_ASSERT_NOT_NULL_MESSAGE(ci, "Failed to parse test ci.");
+    TEST_ASSERT_TRUE_MESSAGE(ci_IsArray(ci), "Json is not an array.");
 
     free(file);
 
-    return json;
+    return ci;
 }
 
-static cJSON_bool test_apply_patch(const cJSON * const test)
+static ci_bool test_apply_patch(const ci * const test)
 {
-    cJSON *doc = NULL;
-    cJSON *patch = NULL;
-    cJSON *expected = NULL;
-    cJSON *error_element = NULL;
-    cJSON *comment = NULL;
-    cJSON *disabled = NULL;
+    ci *doc = NULL;
+    ci *patch = NULL;
+    ci *expected = NULL;
+    ci *error_element = NULL;
+    ci *comment = NULL;
+    ci *disabled = NULL;
 
-    cJSON *object = NULL;
-    cJSON_bool successful = false;
+    ci *object = NULL;
+    ci_bool successful = false;
 
     /* extract all the data out of the test */
-    comment = cJSON_GetObjectItemCaseSensitive(test, "comment");
-    if (cJSON_IsString(comment))
+    comment = ci_GetObjectItemCaseSensitive(test, "comment");
+    if (ci_IsString(comment))
     {
         printf("Testing \"%s\"\n", comment->valuestring);
     }
@@ -69,43 +69,43 @@ static cJSON_bool test_apply_patch(const cJSON * const test)
         printf("Testing unknown\n");
     }
 
-    disabled = cJSON_GetObjectItemCaseSensitive(test, "disabled");
-    if (cJSON_IsTrue(disabled))
+    disabled = ci_GetObjectItemCaseSensitive(test, "disabled");
+    if (ci_IsTrue(disabled))
     {
         printf("SKIPPED\n");
         return true;
     }
 
-    doc = cJSON_GetObjectItemCaseSensitive(test, "doc");
+    doc = ci_GetObjectItemCaseSensitive(test, "doc");
     TEST_ASSERT_NOT_NULL_MESSAGE(doc, "No \"doc\" in the test.");
-    patch = cJSON_GetObjectItemCaseSensitive(test, "patch");
+    patch = ci_GetObjectItemCaseSensitive(test, "patch");
     TEST_ASSERT_NOT_NULL_MESSAGE(patch, "No \"patch\"in the test.");
     /* Make a working copy of 'doc' */
-    object = cJSON_Duplicate(doc, true);
+    object = ci_Duplicate(doc, true);
     TEST_ASSERT_NOT_NULL(object);
 
-    expected = cJSON_GetObjectItemCaseSensitive(test, "expected");
-    error_element = cJSON_GetObjectItemCaseSensitive(test, "error");
+    expected = ci_GetObjectItemCaseSensitive(test, "expected");
+    error_element = ci_GetObjectItemCaseSensitive(test, "error");
     if (error_element != NULL)
     {
         /* excepting an error */
-        TEST_ASSERT_TRUE_MESSAGE(0 != cJSONUtils_ApplyPatchesCaseSensitive(object, patch), "Test didn't fail as it's supposed to.");
+        TEST_ASSERT_TRUE_MESSAGE(0 != ciUtils_ApplyPatchesCaseSensitive(object, patch), "Test didn't fail as it's supposed to.");
 
         successful = true;
     }
     else
     {
         /* apply the patch */
-        TEST_ASSERT_EQUAL_INT_MESSAGE(0, cJSONUtils_ApplyPatchesCaseSensitive(object, patch), "Failed to apply patches.");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(0, ciUtils_ApplyPatchesCaseSensitive(object, patch), "Failed to apply patches.");
         successful = true;
 
         if (expected != NULL)
         {
-            successful = cJSON_Compare(object, expected, true);
+            successful = ci_Compare(object, expected, true);
         }
     }
 
-    cJSON_Delete(object);
+    ci_Delete(object);
 
     if (successful)
     {
@@ -119,54 +119,54 @@ static cJSON_bool test_apply_patch(const cJSON * const test)
     return successful;
 }
 
-static cJSON_bool test_generate_test(cJSON *test)
+static ci_bool test_generate_test(ci *test)
 {
-    cJSON *doc = NULL;
-    cJSON *patch = NULL;
-    cJSON *expected = NULL;
-    cJSON *disabled = NULL;
+    ci *doc = NULL;
+    ci *patch = NULL;
+    ci *expected = NULL;
+    ci *disabled = NULL;
 
-    cJSON *object = NULL;
-    cJSON_bool successful = false;
+    ci *object = NULL;
+    ci_bool successful = false;
 
     char *printed_patch = NULL;
 
-    disabled = cJSON_GetObjectItemCaseSensitive(test, "disabled");
-    if (cJSON_IsTrue(disabled))
+    disabled = ci_GetObjectItemCaseSensitive(test, "disabled");
+    if (ci_IsTrue(disabled))
     {
         printf("SKIPPED\n");
         return true;
     }
 
-    doc = cJSON_GetObjectItemCaseSensitive(test, "doc");
+    doc = ci_GetObjectItemCaseSensitive(test, "doc");
     TEST_ASSERT_NOT_NULL_MESSAGE(doc, "No \"doc\" in the test.");
 
     /* Make a working copy of 'doc' */
-    object = cJSON_Duplicate(doc, true);
+    object = ci_Duplicate(doc, true);
     TEST_ASSERT_NOT_NULL(object);
 
-    expected = cJSON_GetObjectItemCaseSensitive(test, "expected");
+    expected = ci_GetObjectItemCaseSensitive(test, "expected");
     if (expected == NULL)
     {
-        cJSON_Delete(object);
+        ci_Delete(object);
         /* if there is no expected output, this test doesn't make sense */
         return true;
     }
 
-    patch = cJSONUtils_GeneratePatchesCaseSensitive(doc, expected);
+    patch = ciUtils_GeneratePatchesCaseSensitive(doc, expected);
     TEST_ASSERT_NOT_NULL_MESSAGE(patch, "Failed to generate patches.");
 
-    printed_patch = cJSON_Print(patch);
+    printed_patch = ci_Print(patch);
     printf("%s\n", printed_patch);
     free(printed_patch);
 
     /* apply the generated patch */
-    TEST_ASSERT_EQUAL_INT_MESSAGE(0, cJSONUtils_ApplyPatchesCaseSensitive(object, patch), "Failed to apply generated patch.");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, ciUtils_ApplyPatchesCaseSensitive(object, patch), "Failed to apply generated patch.");
 
-    successful = cJSON_Compare(object, expected, true);
+    successful = ci_Compare(object, expected, true);
 
-    cJSON_Delete(patch);
-    cJSON_Delete(object);
+    ci_Delete(patch);
+    ci_Delete(object);
 
     if (successful)
     {
@@ -180,53 +180,53 @@ static cJSON_bool test_generate_test(cJSON *test)
     return successful;
 }
 
-static void cjson_utils_should_pass_json_patch_test_tests(void)
+static void cci_utils_should_pass_ci_patch_test_tests(void)
 {
-    cJSON *tests = parse_test_file("json-patch-tests/tests.json");
-    cJSON *test = NULL;
+    ci *tests = parse_test_file("ci-patch-tests/tests.ci");
+    ci *test = NULL;
 
-    cJSON_bool failed = false;
-    cJSON_ArrayForEach(test, tests)
+    ci_bool failed = false;
+    ci_ArrayForEach(test, tests)
     {
         failed |= !test_apply_patch(test);
         failed |= !test_generate_test(test);
     }
 
-    cJSON_Delete(tests);
+    ci_Delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }
 
-static void cjson_utils_should_pass_json_patch_test_spec_tests(void)
+static void cci_utils_should_pass_ci_patch_test_spec_tests(void)
 {
-    cJSON *tests = parse_test_file("json-patch-tests/spec_tests.json");
-    cJSON *test = NULL;
+    ci *tests = parse_test_file("ci-patch-tests/spec_tests.ci");
+    ci *test = NULL;
 
-    cJSON_bool failed = false;
-    cJSON_ArrayForEach(test, tests)
+    ci_bool failed = false;
+    ci_ArrayForEach(test, tests)
     {
         failed |= !test_apply_patch(test);
         failed |= !test_generate_test(test);
     }
 
-    cJSON_Delete(tests);
+    ci_Delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }
 
-static void cjson_utils_should_pass_json_patch_test_cjson_utils_tests(void)
+static void cci_utils_should_pass_ci_patch_test_cci_utils_tests(void)
 {
-    cJSON *tests = parse_test_file("json-patch-tests/cjson-utils-tests.json");
-    cJSON *test = NULL;
+    ci *tests = parse_test_file("ci-patch-tests/cci-utils-tests.ci");
+    ci *test = NULL;
 
-    cJSON_bool failed = false;
-    cJSON_ArrayForEach(test, tests)
+    ci_bool failed = false;
+    ci_ArrayForEach(test, tests)
     {
         failed |= !test_apply_patch(test);
         failed |= !test_generate_test(test);
     }
 
-    cJSON_Delete(tests);
+    ci_Delete(tests);
 
     TEST_ASSERT_FALSE_MESSAGE(failed, "Some tests failed.");
 }
@@ -235,9 +235,9 @@ int main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(cjson_utils_should_pass_json_patch_test_tests);
-    RUN_TEST(cjson_utils_should_pass_json_patch_test_spec_tests);
-    RUN_TEST(cjson_utils_should_pass_json_patch_test_cjson_utils_tests);
+    RUN_TEST(cci_utils_should_pass_ci_patch_test_tests);
+    RUN_TEST(cci_utils_should_pass_ci_patch_test_spec_tests);
+    RUN_TEST(cci_utils_should_pass_ci_patch_test_cci_utils_tests);
 
     return UNITY_END();
 }

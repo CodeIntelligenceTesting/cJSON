@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -23,7 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "cJSON.h"
+#include "ci.h"
 
 /* Used by some code below as an example datatype. */
 struct record
@@ -40,7 +40,7 @@ struct record
 
 
 /* Create a bunch of objects as demonstration. */
-static int print_preallocated(cJSON *root)
+static int print_preallocated(ci *root)
 {
     /* declarations */
     char *out = NULL;
@@ -50,7 +50,7 @@ static int print_preallocated(cJSON *root)
     size_t len_fail = 0;
 
     /* formatted print */
-    out = cJSON_Print(root);
+    out = ci_Print(root);
 
     /* create buffer to succeed */
     /* the extra 5 bytes are because of inaccuracies when reserving memory */
@@ -72,12 +72,12 @@ static int print_preallocated(cJSON *root)
     }
 
     /* Print to buffer */
-    if (!cJSON_PrintPreallocated(root, buf, (int)len, 1)) {
-        printf("cJSON_PrintPreallocated failed!\n");
+    if (!ci_PrintPreallocated(root, buf, (int)len, 1)) {
+        printf("ci_PrintPreallocated failed!\n");
         if (strcmp(out, buf) != 0) {
-            printf("cJSON_PrintPreallocated not the same as cJSON_Print!\n");
-            printf("cJSON_Print result:\n%s\n", out);
-            printf("cJSON_PrintPreallocated result:\n%s\n", buf);
+            printf("ci_PrintPreallocated not the same as ci_Print!\n");
+            printf("ci_Print result:\n%s\n", out);
+            printf("ci_PrintPreallocated result:\n%s\n", buf);
         }
         free(out);
         free(buf_fail);
@@ -89,10 +89,10 @@ static int print_preallocated(cJSON *root)
     printf("%s\n", buf);
 
     /* force it to fail */
-    if (cJSON_PrintPreallocated(root, buf_fail, (int)len_fail, 1)) {
-        printf("cJSON_PrintPreallocated failed to show error with insufficient memory!\n");
-        printf("cJSON_Print result:\n%s\n", out);
-        printf("cJSON_PrintPreallocated result:\n%s\n", buf_fail);
+    if (ci_PrintPreallocated(root, buf_fail, (int)len_fail, 1)) {
+        printf("ci_PrintPreallocated failed to show error with insufficient memory!\n");
+        printf("ci_Print result:\n%s\n", out);
+        printf("ci_PrintPreallocated result:\n%s\n", buf_fail);
         free(out);
         free(buf_fail);
         free(buf);
@@ -109,11 +109,11 @@ static int print_preallocated(cJSON *root)
 static void create_objects(void)
 {
     /* declare a few. */
-    cJSON *root = NULL;
-    cJSON *fmt = NULL;
-    cJSON *img = NULL;
-    cJSON *thm = NULL;
-    cJSON *fld = NULL;
+    ci *root = NULL;
+    ci *fmt = NULL;
+    ci *img = NULL;
+    ci *thm = NULL;
+    ci *fld = NULL;
     int i = 0;
 
     /* Our "days of the week" array: */
@@ -162,104 +162,104 @@ static void create_objects(void)
     };
     volatile double zero = 0.0;
 
-    /* Here we construct some JSON standards, from the JSON site. */
+    /* Here we construct some CI standards, from the CI site. */
 
     /* Our "Video" datatype: */
-    root = cJSON_CreateObject();
-    cJSON_AddItemToObject(root, "name", cJSON_CreateString("Jack (\"Bee\") Nimble"));
-    cJSON_AddItemToObject(root, "format", fmt = cJSON_CreateObject());
-    cJSON_AddStringToObject(fmt, "type", "rect");
-    cJSON_AddNumberToObject(fmt, "width", 1920);
-    cJSON_AddNumberToObject(fmt, "height", 1080);
-    cJSON_AddFalseToObject (fmt, "interlace");
-    cJSON_AddNumberToObject(fmt, "frame rate", 24);
+    root = ci_CreateObject();
+    ci_AddItemToObject(root, "name", ci_CreateString("Jack (\"Bee\") Nimble"));
+    ci_AddItemToObject(root, "format", fmt = ci_CreateObject());
+    ci_AddStringToObject(fmt, "type", "rect");
+    ci_AddNumberToObject(fmt, "width", 1920);
+    ci_AddNumberToObject(fmt, "height", 1080);
+    ci_AddFalseToObject (fmt, "interlace");
+    ci_AddNumberToObject(fmt, "frame rate", 24);
 
     /* Print to text */
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 
     /* Our "days of the week" array: */
-    root = cJSON_CreateStringArray(strings, 7);
+    root = ci_CreateStringArray(strings, 7);
 
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 
     /* Our matrix: */
-    root = cJSON_CreateArray();
+    root = ci_CreateArray();
     for (i = 0; i < 3; i++)
     {
-        cJSON_AddItemToArray(root, cJSON_CreateIntArray(numbers[i], 3));
+        ci_AddItemToArray(root, ci_CreateIntArray(numbers[i], 3));
     }
 
-    /* cJSON_ReplaceItemInArray(root, 1, cJSON_CreateString("Replacement")); */
+    /* ci_ReplaceItemInArray(root, 1, ci_CreateString("Replacement")); */
 
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 
     /* Our "gallery" item: */
-    root = cJSON_CreateObject();
-    cJSON_AddItemToObject(root, "Image", img = cJSON_CreateObject());
-    cJSON_AddNumberToObject(img, "Width", 800);
-    cJSON_AddNumberToObject(img, "Height", 600);
-    cJSON_AddStringToObject(img, "Title", "View from 15th Floor");
-    cJSON_AddItemToObject(img, "Thumbnail", thm = cJSON_CreateObject());
-    cJSON_AddStringToObject(thm, "Url", "http:/*www.example.com/image/481989943");
-    cJSON_AddNumberToObject(thm, "Height", 125);
-    cJSON_AddStringToObject(thm, "Width", "100");
-    cJSON_AddItemToObject(img, "IDs", cJSON_CreateIntArray(ids, 4));
+    root = ci_CreateObject();
+    ci_AddItemToObject(root, "Image", img = ci_CreateObject());
+    ci_AddNumberToObject(img, "Width", 800);
+    ci_AddNumberToObject(img, "Height", 600);
+    ci_AddStringToObject(img, "Title", "View from 15th Floor");
+    ci_AddItemToObject(img, "Thumbnail", thm = ci_CreateObject());
+    ci_AddStringToObject(thm, "Url", "http:/*www.example.com/image/481989943");
+    ci_AddNumberToObject(thm, "Height", 125);
+    ci_AddStringToObject(thm, "Width", "100");
+    ci_AddItemToObject(img, "IDs", ci_CreateIntArray(ids, 4));
 
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 
     /* Our array of "records": */
-    root = cJSON_CreateArray();
+    root = ci_CreateArray();
     for (i = 0; i < 2; i++)
     {
-        cJSON_AddItemToArray(root, fld = cJSON_CreateObject());
-        cJSON_AddStringToObject(fld, "precision", fields[i].precision);
-        cJSON_AddNumberToObject(fld, "Latitude", fields[i].lat);
-        cJSON_AddNumberToObject(fld, "Longitude", fields[i].lon);
-        cJSON_AddStringToObject(fld, "Address", fields[i].address);
-        cJSON_AddStringToObject(fld, "City", fields[i].city);
-        cJSON_AddStringToObject(fld, "State", fields[i].state);
-        cJSON_AddStringToObject(fld, "Zip", fields[i].zip);
-        cJSON_AddStringToObject(fld, "Country", fields[i].country);
+        ci_AddItemToArray(root, fld = ci_CreateObject());
+        ci_AddStringToObject(fld, "precision", fields[i].precision);
+        ci_AddNumberToObject(fld, "Latitude", fields[i].lat);
+        ci_AddNumberToObject(fld, "Longitude", fields[i].lon);
+        ci_AddStringToObject(fld, "Address", fields[i].address);
+        ci_AddStringToObject(fld, "City", fields[i].city);
+        ci_AddStringToObject(fld, "State", fields[i].state);
+        ci_AddStringToObject(fld, "Zip", fields[i].zip);
+        ci_AddStringToObject(fld, "Country", fields[i].country);
     }
 
-    /* cJSON_ReplaceItemInObject(cJSON_GetArrayItem(root, 1), "City", cJSON_CreateIntArray(ids, 4)); */
+    /* ci_ReplaceItemInObject(ci_GetArrayItem(root, 1), "City", ci_CreateIntArray(ids, 4)); */
 
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 
-    root = cJSON_CreateObject();
-    cJSON_AddNumberToObject(root, "number", 1.0 / zero);
+    root = ci_CreateObject();
+    ci_AddNumberToObject(root, "number", 1.0 / zero);
 
     if (print_preallocated(root) != 0) {
-        cJSON_Delete(root);
+        ci_Delete(root);
         exit(EXIT_FAILURE);
     }
-    cJSON_Delete(root);
+    ci_Delete(root);
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
     /* print the version */
-    printf("Version: %s\n", cJSON_Version());
+    printf("Version: %s\n", ci_Version());
 
     /* Now some samplecode for building objects concisely: */
     create_objects();

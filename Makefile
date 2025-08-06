@@ -1,22 +1,22 @@
-CJSON_OBJ = cJSON.o
-UTILS_OBJ = cJSON_Utils.o
-CJSON_LIBNAME = libcjson
-UTILS_LIBNAME = libcjson_utils
-CJSON_TEST = cJSON_test
+CI_OBJ = ci.o
+UTILS_OBJ = ci_Utils.o
+CI_LIBNAME = libcci
+UTILS_LIBNAME = libcci_utils
+CI_TEST = ci_test
 
-CJSON_TEST_SRC = cJSON.c test.c
+CI_TEST_SRC = ci.c test.c
 
 LDLIBS = -lm
 
 LIBVERSION = 1.7.18
-CJSON_SOVERSION = 1
+CI_SOVERSION = 1
 UTILS_SOVERSION = 1
 
-CJSON_SO_LDFLAG=-Wl,-soname=$(CJSON_LIBNAME).so.$(CJSON_SOVERSION)
+CI_SO_LDFLAG=-Wl,-soname=$(CI_LIBNAME).so.$(CI_SOVERSION)
 UTILS_SO_LDFLAG=-Wl,-soname=$(UTILS_LIBNAME).so.$(UTILS_SOVERSION)
 
 PREFIX ?= /usr/local
-INCLUDE_PATH ?= include/cjson
+INCLUDE_PATH ?= include/cci
 LIBRARY_PATH ?= lib
 
 INSTALL_INCLUDE_PATH = $(DESTDIR)$(PREFIX)/$(INCLUDE_PATH)
@@ -48,17 +48,17 @@ STATIC = a
 ## create dynamic (shared) library on Darwin (base OS for MacOSX and IOS)
 ifeq (Darwin, $(uname))
 	SHARED = dylib
-	CJSON_SO_LDFLAG = ""
+	CI_SO_LDFLAG = ""
 	UTILS_SO_LDFLAG = ""
 endif
 
-#cJSON library names
-CJSON_SHARED = $(CJSON_LIBNAME).$(SHARED)
-CJSON_SHARED_VERSION = $(CJSON_LIBNAME).$(SHARED).$(LIBVERSION)
-CJSON_SHARED_SO = $(CJSON_LIBNAME).$(SHARED).$(CJSON_SOVERSION)
-CJSON_STATIC = $(CJSON_LIBNAME).$(STATIC)
+#ci library names
+CI_SHARED = $(CI_LIBNAME).$(SHARED)
+CI_SHARED_VERSION = $(CI_LIBNAME).$(SHARED).$(LIBVERSION)
+CI_SHARED_SO = $(CI_LIBNAME).$(SHARED).$(CI_SOVERSION)
+CI_STATIC = $(CI_LIBNAME).$(STATIC)
 
-#cJSON_Utils library names
+#ci_Utils library names
 UTILS_SHARED = $(UTILS_LIBNAME).$(SHARED)
 UTILS_SHARED_VERSION = $(UTILS_LIBNAME).$(SHARED).$(LIBVERSION)
 UTILS_SHARED_SO = $(UTILS_LIBNAME).$(SHARED).$(UTILS_SOVERSION)
@@ -70,94 +70,94 @@ SHARED_CMD = $(CC) -shared -o
 
 all: shared static tests
 
-shared: $(CJSON_SHARED) $(UTILS_SHARED)
+shared: $(CI_SHARED) $(UTILS_SHARED)
 
-static: $(CJSON_STATIC) $(UTILS_STATIC)
+static: $(CI_STATIC) $(UTILS_STATIC)
 
-tests: $(CJSON_TEST)
+tests: $(CI_TEST)
 
 test: tests
-	./$(CJSON_TEST)
+	./$(CI_TEST)
 
 .c.o:
 	$(CC) -c $(R_CFLAGS) $<
 
 #tests
-#cJSON
-$(CJSON_TEST): $(CJSON_TEST_SRC) cJSON.h
-	$(CC) $(R_CFLAGS) $(CJSON_TEST_SRC)  -o $@ $(LDLIBS) -I.
+#ci
+$(CI_TEST): $(CI_TEST_SRC) ci.h
+	$(CC) $(R_CFLAGS) $(CI_TEST_SRC)  -o $@ $(LDLIBS) -I.
 
 #static libraries
-#cJSON
-$(CJSON_STATIC): $(CJSON_OBJ)
+#ci
+$(CI_STATIC): $(CI_OBJ)
 	$(AR) rcs $@ $<
-#cJSON_Utils
+#ci_Utils
 $(UTILS_STATIC): $(UTILS_OBJ)
 	$(AR) rcs $@ $<
 
 #shared libraries .so.1.0.0
-#cJSON
-$(CJSON_SHARED_VERSION): $(CJSON_OBJ)
-	$(CC) -shared -o $@ $< $(CJSON_SO_LDFLAG) $(LDFLAGS)
-#cJSON_Utils
+#ci
+$(CI_SHARED_VERSION): $(CI_OBJ)
+	$(CC) -shared -o $@ $< $(CI_SO_LDFLAG) $(LDFLAGS)
+#ci_Utils
 $(UTILS_SHARED_VERSION): $(UTILS_OBJ)
-	$(CC) -shared -o $@ $< $(CJSON_OBJ) $(UTILS_SO_LDFLAG) $(LDFLAGS)
+	$(CC) -shared -o $@ $< $(CI_OBJ) $(UTILS_SO_LDFLAG) $(LDFLAGS)
 
 #objects
-#cJSON
-$(CJSON_OBJ): cJSON.c cJSON.h
-#cJSON_Utils
-$(UTILS_OBJ): cJSON_Utils.c cJSON_Utils.h cJSON.h
+#ci
+$(CI_OBJ): ci.c ci.h
+#ci_Utils
+$(UTILS_OBJ): ci_Utils.c ci_Utils.h ci.h
 
 
 #links .so -> .so.1 -> .so.1.0.0
-#cJSON
-$(CJSON_SHARED_SO): $(CJSON_SHARED_VERSION)
-	ln -s $(CJSON_SHARED_VERSION) $(CJSON_SHARED_SO)
-$(CJSON_SHARED): $(CJSON_SHARED_SO)
-	ln -s $(CJSON_SHARED_SO) $(CJSON_SHARED)
-#cJSON_Utils
+#ci
+$(CI_SHARED_SO): $(CI_SHARED_VERSION)
+	ln -s $(CI_SHARED_VERSION) $(CI_SHARED_SO)
+$(CI_SHARED): $(CI_SHARED_SO)
+	ln -s $(CI_SHARED_SO) $(CI_SHARED)
+#ci_Utils
 $(UTILS_SHARED_SO): $(UTILS_SHARED_VERSION)
 	ln -s $(UTILS_SHARED_VERSION) $(UTILS_SHARED_SO)
 $(UTILS_SHARED): $(UTILS_SHARED_SO)
 	ln -s $(UTILS_SHARED_SO) $(UTILS_SHARED)
 
 #install
-#cJSON
-install-cjson:
+#ci
+install-cci:
 	mkdir -p $(INSTALL_LIBRARY_PATH) $(INSTALL_INCLUDE_PATH)
-	$(INSTALL) cJSON.h $(INSTALL_INCLUDE_PATH)
-	$(INSTALL) $(CJSON_SHARED) $(CJSON_SHARED_SO) $(CJSON_SHARED_VERSION) $(INSTALL_LIBRARY_PATH)
-#cJSON_Utils
-install-utils: install-cjson
-	$(INSTALL) cJSON_Utils.h $(INSTALL_INCLUDE_PATH)
+	$(INSTALL) ci.h $(INSTALL_INCLUDE_PATH)
+	$(INSTALL) $(CI_SHARED) $(CI_SHARED_SO) $(CI_SHARED_VERSION) $(INSTALL_LIBRARY_PATH)
+#ci_Utils
+install-utils: install-cci
+	$(INSTALL) ci_Utils.h $(INSTALL_INCLUDE_PATH)
 	$(INSTALL) $(UTILS_SHARED) $(UTILS_SHARED_SO) $(UTILS_SHARED_VERSION) $(INSTALL_LIBRARY_PATH)
 
-install: install-cjson install-utils
+install: install-cci install-utils
 
 #uninstall
-#cJSON
-uninstall-cjson: uninstall-utils
-	$(RM) $(INSTALL_LIBRARY_PATH)/$(CJSON_SHARED)
-	$(RM) $(INSTALL_LIBRARY_PATH)/$(CJSON_SHARED_VERSION)
-	$(RM) $(INSTALL_LIBRARY_PATH)/$(CJSON_SHARED_SO)
-	$(RM) $(INSTALL_INCLUDE_PATH)/cJSON.h
+#ci
+uninstall-cci: uninstall-utils
+	$(RM) $(INSTALL_LIBRARY_PATH)/$(CI_SHARED)
+	$(RM) $(INSTALL_LIBRARY_PATH)/$(CI_SHARED_VERSION)
+	$(RM) $(INSTALL_LIBRARY_PATH)/$(CI_SHARED_SO)
+	$(RM) $(INSTALL_INCLUDE_PATH)/ci.h
 	
-#cJSON_Utils
+#ci_Utils
 uninstall-utils:
 	$(RM) $(INSTALL_LIBRARY_PATH)/$(UTILS_SHARED)
 	$(RM) $(INSTALL_LIBRARY_PATH)/$(UTILS_SHARED_VERSION)
 	$(RM) $(INSTALL_LIBRARY_PATH)/$(UTILS_SHARED_SO)
-	$(RM) $(INSTALL_INCLUDE_PATH)/cJSON_Utils.h
+	$(RM) $(INSTALL_INCLUDE_PATH)/ci_Utils.h
 
 remove-dir:
 	$(if $(wildcard $(INSTALL_LIBRARY_PATH)/*.*),,rmdir $(INSTALL_LIBRARY_PATH))
 	$(if $(wildcard $(INSTALL_INCLUDE_PATH)/*.*),,rmdir $(INSTALL_INCLUDE_PATH))
 
-uninstall: uninstall-utils uninstall-cjson remove-dir
+uninstall: uninstall-utils uninstall-cci remove-dir
 
 clean:
-	$(RM) $(CJSON_OBJ) $(UTILS_OBJ) #delete object files
-	$(RM) $(CJSON_SHARED) $(CJSON_SHARED_VERSION) $(CJSON_SHARED_SO) $(CJSON_STATIC) #delete cJSON
-	$(RM) $(UTILS_SHARED) $(UTILS_SHARED_VERSION) $(UTILS_SHARED_SO) $(UTILS_STATIC) #delete cJSON_Utils
-	$(RM) $(CJSON_TEST)  #delete test
+	$(RM) $(CI_OBJ) $(UTILS_OBJ) #delete object files
+	$(RM) $(CI_SHARED) $(CI_SHARED_VERSION) $(CI_SHARED_SO) $(CI_STATIC) #delete ci
+	$(RM) $(UTILS_SHARED) $(UTILS_SHARED_VERSION) $(UTILS_SHARED_SO) $(UTILS_STATIC) #delete ci_Utils
+	$(RM) $(CI_TEST)  #delete test

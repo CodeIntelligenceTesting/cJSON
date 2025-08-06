@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -27,9 +27,9 @@
 #include "unity/examples/unity_config.h"
 #include "unity/src/unity.h"
 #include "common.h"
-#include "../cJSON_Utils.h"
+#include "../ci_Utils.h"
 
-/* JSON Apply Merge tests: */
+/* CI Apply Merge tests: */
 static const char *merges[15][3] =
 {
     {"{\"a\":\"b\"}", "{\"a\":\"c\"}", "{\"a\":\"c\"}"},
@@ -49,10 +49,10 @@ static const char *merges[15][3] =
     {"{}","{\"a\":{\"bb\":{\"ccc\":null}}}", "{\"a\":{\"bb\":{}}}"}
 };
 
-static void json_pointer_tests(void)
+static void ci_pointer_tests(void)
 {
-    cJSON *root = NULL;
-    const char *json=
+    ci *root = NULL;
+    const char *ci=
         "{"
         "\"foo\": [\"bar\", \"baz\"],"
         "\"\": 0,"
@@ -66,73 +66,73 @@ static void json_pointer_tests(void)
         "\"m~n\": 8"
         "}";
 
-    root = cJSON_Parse(json);
+    root = ci_Parse(ci);
 
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, ""), root);
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/foo"), cJSON_GetObjectItem(root, "foo"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/foo/0"), cJSON_GetObjectItem(root, "foo")->child);
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/foo/0"), cJSON_GetObjectItem(root, "foo")->child);
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/"), cJSON_GetObjectItem(root, ""));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/a~1b"), cJSON_GetObjectItem(root, "a/b"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/c%d"), cJSON_GetObjectItem(root, "c%d"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/c^f"), cJSON_GetObjectItem(root, "c^f"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/c|f"), cJSON_GetObjectItem(root, "c|f"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/i\\j"), cJSON_GetObjectItem(root, "i\\j"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/k\"l"), cJSON_GetObjectItem(root, "k\"l"));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/ "), cJSON_GetObjectItem(root, " "));
-    TEST_ASSERT_EQUAL_PTR(cJSONUtils_GetPointer(root, "/m~0n"), cJSON_GetObjectItem(root, "m~n"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, ""), root);
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo"), ci_GetObjectItem(root, "foo"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_GetObjectItem(root, "foo")->child);
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/foo/0"), ci_GetObjectItem(root, "foo")->child);
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/"), ci_GetObjectItem(root, ""));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/a~1b"), ci_GetObjectItem(root, "a/b"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c%d"), ci_GetObjectItem(root, "c%d"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c^f"), ci_GetObjectItem(root, "c^f"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/c|f"), ci_GetObjectItem(root, "c|f"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/i\\j"), ci_GetObjectItem(root, "i\\j"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/k\"l"), ci_GetObjectItem(root, "k\"l"));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/ "), ci_GetObjectItem(root, " "));
+    TEST_ASSERT_EQUAL_PTR(ciUtils_GetPointer(root, "/m~0n"), ci_GetObjectItem(root, "m~n"));
 
-    cJSON_Delete(root);
+    ci_Delete(root);
 }
 
 static void misc_tests(void)
 {
     /* Misc tests */
     int numbers[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-    cJSON *object = NULL;
-    cJSON *object1 = NULL;
-    cJSON *object2 = NULL;
-    cJSON *object3 = NULL;
-    cJSON *object4 = NULL;
-    cJSON *nums = NULL;
-    cJSON *num6 = NULL;
+    ci *object = NULL;
+    ci *object1 = NULL;
+    ci *object2 = NULL;
+    ci *object3 = NULL;
+    ci *object4 = NULL;
+    ci *nums = NULL;
+    ci *num6 = NULL;
     char *pointer = NULL;
 
-    printf("JSON Pointer construct\n");
-    object = cJSON_CreateObject();
-    nums = cJSON_CreateIntArray(numbers, 10);
-    num6 = cJSON_GetArrayItem(nums, 6);
-    cJSON_AddItemToObject(object, "numbers", nums);
+    printf("CI Pointer construct\n");
+    object = ci_CreateObject();
+    nums = ci_CreateIntArray(numbers, 10);
+    num6 = ci_GetArrayItem(nums, 6);
+    ci_AddItemToObject(object, "numbers", nums);
 
-    pointer = cJSONUtils_FindPointerFromObjectTo(object, num6);
+    pointer = ciUtils_FindPointerFromObjectTo(object, num6);
     TEST_ASSERT_EQUAL_STRING("/numbers/6", pointer);
     free(pointer);
 
-    pointer = cJSONUtils_FindPointerFromObjectTo(object, nums);
+    pointer = ciUtils_FindPointerFromObjectTo(object, nums);
     TEST_ASSERT_EQUAL_STRING("/numbers", pointer);
     free(pointer);
 
-    pointer = cJSONUtils_FindPointerFromObjectTo(object, object);
+    pointer = ciUtils_FindPointerFromObjectTo(object, object);
     TEST_ASSERT_EQUAL_STRING("", pointer);
     free(pointer);
 
-    object1 = cJSON_CreateObject();
-    object2 = cJSON_CreateString("m~n");
-    cJSON_AddItemToObject(object1, "m~n", object2);
-    pointer = cJSONUtils_FindPointerFromObjectTo(object1, object2);
+    object1 = ci_CreateObject();
+    object2 = ci_CreateString("m~n");
+    ci_AddItemToObject(object1, "m~n", object2);
+    pointer = ciUtils_FindPointerFromObjectTo(object1, object2);
     TEST_ASSERT_EQUAL_STRING("/m~0n",pointer);
     free(pointer);
 
-    object3 = cJSON_CreateObject();
-    object4 = cJSON_CreateString("m/n");
-    cJSON_AddItemToObject(object3, "m/n", object4);
-    pointer = cJSONUtils_FindPointerFromObjectTo(object3, object4);
+    object3 = ci_CreateObject();
+    object4 = ci_CreateString("m/n");
+    ci_AddItemToObject(object3, "m/n", object4);
+    pointer = ciUtils_FindPointerFromObjectTo(object3, object4);
     TEST_ASSERT_EQUAL_STRING("/m~1n",pointer);
     free(pointer);
 
-    cJSON_Delete(object);
-    cJSON_Delete(object1);
-    cJSON_Delete(object3);
+    ci_Delete(object);
+    ci_Delete(object1);
+    ci_Delete(object3);
 }
 
 static void sort_tests(void)
@@ -140,19 +140,19 @@ static void sort_tests(void)
     /* Misc tests */
     const char *random = "QWERTYUIOPASDFGHJKLZXCVBNM";
     char buf[2] = {'\0', '\0'};
-    cJSON *sortme = NULL;
+    ci *sortme = NULL;
     size_t i = 0;
-    cJSON *current_element = NULL;
+    ci *current_element = NULL;
 
-    /* JSON Sort test: */
-    sortme = cJSON_CreateObject();
+    /* CI Sort test: */
+    sortme = ci_CreateObject();
     for (i = 0; i < 26; i++)
     {
         buf[0] = random[i];
-        cJSON_AddItemToObject(sortme, buf, cJSON_CreateNumber(1));
+        ci_AddItemToObject(sortme, buf, ci_CreateNumber(1));
     }
 
-    cJSONUtils_SortObject(sortme);
+    ciUtils_SortObject(sortme);
 
     /* check sorting */
     current_element = sortme->child->next;
@@ -162,7 +162,7 @@ static void sort_tests(void)
         current_element = current_element->next;
     }
 
-    cJSON_Delete(sortme);
+    ci_Delete(sortme);
 }
 
 static void merge_tests(void)
@@ -172,20 +172,20 @@ static void merge_tests(void)
     char *after = NULL;
 
     /* Merge tests: */
-    printf("JSON Merge Patch tests\n");
+    printf("CI Merge Patch tests\n");
     for (i = 0; i < 15; i++)
     {
-        cJSON *object_to_be_merged = cJSON_Parse(merges[i][0]);
-        cJSON *patch = cJSON_Parse(merges[i][1]);
-        patchtext = cJSON_PrintUnformatted(patch);
-        object_to_be_merged = cJSONUtils_MergePatch(object_to_be_merged, patch);
-        after = cJSON_PrintUnformatted(object_to_be_merged);
+        ci *object_to_be_merged = ci_Parse(merges[i][0]);
+        ci *patch = ci_Parse(merges[i][1]);
+        patchtext = ci_PrintUnformatted(patch);
+        object_to_be_merged = ciUtils_MergePatch(object_to_be_merged, patch);
+        after = ci_PrintUnformatted(object_to_be_merged);
         TEST_ASSERT_EQUAL_STRING(merges[i][2], after);
 
         free(patchtext);
         free(after);
-        cJSON_Delete(object_to_be_merged);
-        cJSON_Delete(patch);
+        ci_Delete(object_to_be_merged);
+        ci_Delete(patch);
     }
 }
 
@@ -197,16 +197,16 @@ static void generate_merge_tests(void)
     /* Generate Merge tests: */
     for (i = 0; i < 15; i++)
     {
-        cJSON *from = cJSON_Parse(merges[i][0]);
-        cJSON *to = cJSON_Parse(merges[i][2]);
-        cJSON *patch = cJSONUtils_GenerateMergePatch(from,to);
-        from = cJSONUtils_MergePatch(from,patch);
-        patchedtext = cJSON_PrintUnformatted(from);
+        ci *from = ci_Parse(merges[i][0]);
+        ci *to = ci_Parse(merges[i][2]);
+        ci *patch = ciUtils_GenerateMergePatch(from,to);
+        from = ciUtils_MergePatch(from,patch);
+        patchedtext = ci_PrintUnformatted(from);
         TEST_ASSERT_EQUAL_STRING(merges[i][2], patchedtext);
 
-        cJSON_Delete(from);
-        cJSON_Delete(to);
-        cJSON_Delete(patch);
+        ci_Delete(from);
+        ci_Delete(to);
+        ci_Delete(patch);
         free(patchedtext);
     }
 }
@@ -215,7 +215,7 @@ int main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(json_pointer_tests);
+    RUN_TEST(ci_pointer_tests);
     RUN_TEST(misc_tests);
     RUN_TEST(sort_tests);
     RUN_TEST(merge_tests);

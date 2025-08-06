@@ -1,18 +1,18 @@
-JSON Patch Tests
+CI Patch Tests
 ================
 
-These are test cases for implementations of [IETF JSON Patch (RFC6902)](http://tools.ietf.org/html/rfc6902).
+These are test cases for implementations of [IETF CI Patch (RFC6902)](http://tools.ietf.org/html/rfc6902).
 
-Some implementations can be found at [jsonpatch.com](http://jsonpatch.com).
+Some implementations can be found at [cipatch.com](http://cipatch.com).
 
 
 Test Format
 -----------
 
-Each test file is a JSON document that contains an array of test records. A
+Each test file is a CI document that contains an array of test records. A
 test record is an object with the following members:
 
-- doc: The JSON document to test against
+- doc: The CI document to test against
 - patch: The patch(es) to apply
 - expected: The expected resulting document, OR
 - error: A string describing an expected error
@@ -26,8 +26,8 @@ of a comment are also OK.
 Files
 -----
 
-- tests.json: the main test file
-- spec_tests.json: tests from the RFC6902 spec
+- tests.ci: the main test file
+- spec_tests.ci: tests from the RFC6902 spec
 
 
 Writing Tests
@@ -52,7 +52,7 @@ Credits
 -------
 
 The seed test set was adapted from Byron Ruth's
-[jsonpatch-js](https://github.com/bruth/jsonpatch-js/blob/master/test.js) and
+[cipatch-js](https://github.com/bruth/cipatch-js/blob/master/test.js) and
 extended by [Mike McCabe](https://github.com/mikemccabe).
 
 

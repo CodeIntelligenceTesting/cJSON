@@ -1,0 +1,10 @@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+
+Name: libcci_utils
+Version: @PROJECT_VERSION@
+Description: An implementation of CI Pointer, Patch and Merge Patch based on ci.
+URL: https://github.com/DaveGamble/ci
+Libs: -L${libdir} -lcci_utils
+Cflags: -I${includedir} -I${includedir}/cci
+Requires: libcci

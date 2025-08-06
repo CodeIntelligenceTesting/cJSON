@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -27,54 +27,54 @@
 #include "unity/examples/unity_config.h"
 #include "unity/src/unity.h"
 #include "common.h"
-#include "../cJSON_Utils.h"
+#include "../ci_Utils.h"
 
-static void cjson_utils_functions_shouldnt_crash_with_null_pointers(void)
+static void cci_utils_functions_shouldnt_crash_with_null_pointers(void)
 {
-    cJSON *item = cJSON_CreateString("item");
+    ci *item = ci_CreateString("item");
     TEST_ASSERT_NOT_NULL(item);
 
-    TEST_ASSERT_NULL(cJSONUtils_GetPointer(item, NULL));
-    TEST_ASSERT_NULL(cJSONUtils_GetPointer(NULL, "pointer"));
-    TEST_ASSERT_NULL(cJSONUtils_GetPointerCaseSensitive(NULL, "pointer"));
-    TEST_ASSERT_NULL(cJSONUtils_GetPointerCaseSensitive(item, NULL));
-    TEST_ASSERT_NULL(cJSONUtils_GeneratePatches(item, NULL));
-    TEST_ASSERT_NULL(cJSONUtils_GeneratePatches(NULL, item));
-    TEST_ASSERT_NULL(cJSONUtils_GeneratePatchesCaseSensitive(item, NULL));
-    TEST_ASSERT_NULL(cJSONUtils_GeneratePatchesCaseSensitive(NULL, item));
-    cJSONUtils_AddPatchToArray(item, "path", "add", NULL);
-    cJSONUtils_AddPatchToArray(item, "path", NULL, item);
-    cJSONUtils_AddPatchToArray(item, NULL, "add", item);
-    cJSONUtils_AddPatchToArray(NULL, "path", "add", item);
-    cJSONUtils_ApplyPatches(item, NULL);
-    cJSONUtils_ApplyPatches(NULL, item);
-    cJSONUtils_ApplyPatchesCaseSensitive(item, NULL);
-    cJSONUtils_ApplyPatchesCaseSensitive(NULL, item);
-    TEST_ASSERT_NULL(cJSONUtils_MergePatch(item, NULL));
-    item = cJSON_CreateString("item");
-    TEST_ASSERT_NULL(cJSONUtils_MergePatchCaseSensitive(item, NULL));
-    item = cJSON_CreateString("item");
+    TEST_ASSERT_NULL(ciUtils_GetPointer(item, NULL));
+    TEST_ASSERT_NULL(ciUtils_GetPointer(NULL, "pointer"));
+    TEST_ASSERT_NULL(ciUtils_GetPointerCaseSensitive(NULL, "pointer"));
+    TEST_ASSERT_NULL(ciUtils_GetPointerCaseSensitive(item, NULL));
+    TEST_ASSERT_NULL(ciUtils_GeneratePatches(item, NULL));
+    TEST_ASSERT_NULL(ciUtils_GeneratePatches(NULL, item));
+    TEST_ASSERT_NULL(ciUtils_GeneratePatchesCaseSensitive(item, NULL));
+    TEST_ASSERT_NULL(ciUtils_GeneratePatchesCaseSensitive(NULL, item));
+    ciUtils_AddPatchToArray(item, "path", "add", NULL);
+    ciUtils_AddPatchToArray(item, "path", NULL, item);
+    ciUtils_AddPatchToArray(item, NULL, "add", item);
+    ciUtils_AddPatchToArray(NULL, "path", "add", item);
+    ciUtils_ApplyPatches(item, NULL);
+    ciUtils_ApplyPatches(NULL, item);
+    ciUtils_ApplyPatchesCaseSensitive(item, NULL);
+    ciUtils_ApplyPatchesCaseSensitive(NULL, item);
+    TEST_ASSERT_NULL(ciUtils_MergePatch(item, NULL));
+    item = ci_CreateString("item");
+    TEST_ASSERT_NULL(ciUtils_MergePatchCaseSensitive(item, NULL));
+    item = ci_CreateString("item");
     /* these calls are actually valid */
-    /* cJSONUtils_MergePatch(NULL, item); */
-    /* cJSONUtils_MergePatchCaseSensitive(NULL, item);*/
-    /* cJSONUtils_GenerateMergePatch(item, NULL); */
-    /* cJSONUtils_GenerateMergePatch(NULL, item); */
-    /* cJSONUtils_GenerateMergePatchCaseSensitive(item, NULL); */
-    /* cJSONUtils_GenerateMergePatchCaseSensitive(NULL, item); */
+    /* ciUtils_MergePatch(NULL, item); */
+    /* ciUtils_MergePatchCaseSensitive(NULL, item);*/
+    /* ciUtils_GenerateMergePatch(item, NULL); */
+    /* ciUtils_GenerateMergePatch(NULL, item); */
+    /* ciUtils_GenerateMergePatchCaseSensitive(item, NULL); */
+    /* ciUtils_GenerateMergePatchCaseSensitive(NULL, item); */
 
-    TEST_ASSERT_NULL(cJSONUtils_FindPointerFromObjectTo(item, NULL));
-    TEST_ASSERT_NULL(cJSONUtils_FindPointerFromObjectTo(NULL, item));
-    cJSONUtils_SortObject(NULL);
-    cJSONUtils_SortObjectCaseSensitive(NULL);
+    TEST_ASSERT_NULL(ciUtils_FindPointerFromObjectTo(item, NULL));
+    TEST_ASSERT_NULL(ciUtils_FindPointerFromObjectTo(NULL, item));
+    ciUtils_SortObject(NULL);
+    ciUtils_SortObjectCaseSensitive(NULL);
 
-    cJSON_Delete(item);
+    ci_Delete(item);
 }
 
 int main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(cjson_utils_functions_shouldnt_crash_with_null_pointers);
+    RUN_TEST(cci_utils_functions_shouldnt_crash_with_null_pointers);
 
     return UNITY_END();
 }

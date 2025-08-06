@@ -8,10 +8,10 @@ test
 tags
 *.dylib*
 build/
-cJSON_test
-cJSON_test_utils
-libcjson.so.*
-libcjson_utils.so.*
+ci_test
+ci_test_utils
+libcci.so.*
+libcci_utils.so.*
 *.orig
 .vscode
 .idea

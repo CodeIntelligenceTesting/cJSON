@@ -14,7 +14,7 @@ indent_style = tab
 indent_size = unset
 
 # ignore external repositories and test inputs
-[tests/{unity,json-patch-tests,inputs}/*]
+[tests/{unity,ci-patch-tests,inputs}/*]
 indent_style = unset
 indent_size = unset
 end_of_line = unset

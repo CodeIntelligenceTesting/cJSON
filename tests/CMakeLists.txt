@@ -1,4 +1,4 @@
-if(ENABLE_CJSON_TEST)
+if(ENABLE_CI_TEST)
     add_library(unity STATIC unity/src/unity.c)
 
     # Disable -Werror for Unity
@@ -55,7 +55,7 @@ if(ENABLE_CJSON_TEST)
         misc_tests
         parse_with_opts
         compare_tests
-        cjson_add
+        cci_add
         readme_examples
         minify_tests
     )
@@ -76,7 +76,7 @@ if(ENABLE_CJSON_TEST)
         if("${CMAKE_C_COMPILER_ID}" STREQUAL "MSVC")
             target_sources(${unity_test} PRIVATE unity_setup.c)
         endif()
-        target_link_libraries("${unity_test}" "${CJSON_LIB}" unity)
+        target_link_libraries("${unity_test}" "${CI_LIB}" unity)
         if(MEMORYCHECK_COMMAND)
             add_test(NAME "${unity_test}"
                 COMMAND "${MEMORYCHECK_COMMAND}" ${MEMORYCHECK_COMMAND_OPTIONS} "${CMAKE_CURRENT_BINARY_DIR}/${unity_test}")
@@ -88,32 +88,32 @@ if(ENABLE_CJSON_TEST)
 
     add_dependencies(check ${unity_tests})
 
-    if (ENABLE_CJSON_UTILS)
+    if (ENABLE_CI_UTILS)
         #copy test files
-        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/json-patch-tests")
-        file(GLOB test_files "json-patch-tests/*")
-        file(COPY ${test_files} DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/json-patch-tests/")
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/ci-patch-tests")
+        file(GLOB test_files "ci-patch-tests/*")
+        file(COPY ${test_files} DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/ci-patch-tests/")
 
-        set (cjson_utils_tests
-            json_patch_tests
+        set (cci_utils_tests
+            ci_patch_tests
             old_utils_tests
             misc_utils_tests)
 
-        foreach (cjson_utils_test ${cjson_utils_tests})
-            add_executable("${cjson_utils_test}" "${cjson_utils_test}.c")
-            target_link_libraries("${cjson_utils_test}" "${CJSON_LIB}" "${CJSON_UTILS_LIB}" unity)
+        foreach (cci_utils_test ${cci_utils_tests})
+            add_executable("${cci_utils_test}" "${cci_utils_test}.c")
+            target_link_libraries("${cci_utils_test}" "${CI_LIB}" "${CI_UTILS_LIB}" unity)
             if("${CMAKE_C_COMPILER_ID}" STREQUAL "MSVC")
-                target_sources(${cjson_utils_test} PRIVATE unity_setup.c)
+                target_sources(${cci_utils_test} PRIVATE unity_setup.c)
             endif()
             if(MEMORYCHECK_COMMAND)
-                add_test(NAME "${cjson_utils_test}"
-                    COMMAND "${MEMORYCHECK_COMMAND}" ${MEMORYCHECK_COMMAND_OPTIONS} "${CMAKE_CURRENT_BINARY_DIR}/${cjson_utils_test}")
+                add_test(NAME "${cci_utils_test}"
+                    COMMAND "${MEMORYCHECK_COMMAND}" ${MEMORYCHECK_COMMAND_OPTIONS} "${CMAKE_CURRENT_BINARY_DIR}/${cci_utils_test}")
             else()
-                add_test(NAME "${cjson_utils_test}"
-                    COMMAND "./${cjson_utils_test}")
+                add_test(NAME "${cci_utils_test}"
+                    COMMAND "./${cci_utils_test}")
             endif()
         endforeach()
 
-        add_dependencies(check ${cjson_utils_tests})
+        add_dependencies(check ${cci_utils_tests})
     endif()
 endif()

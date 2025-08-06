@@ -185,7 +185,7 @@
   },
 
  {
-    "comment": "A.13 Invalid JSON Patch Document",
+    "comment": "A.13 Invalid CI Patch Document",
     "doc": {
      "foo": "bar"
     },

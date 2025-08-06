@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -24,41 +24,41 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static cJSON_bool compare_from_string(const char * const a, const char * const b, const cJSON_bool case_sensitive)
+static ci_bool compare_from_string(const char * const a, const char * const b, const ci_bool case_sensitive)
 {
-    cJSON *a_json = NULL;
-    cJSON *b_json = NULL;
-    cJSON_bool result = false;
+    ci *a_ci = NULL;
+    ci *b_ci = NULL;
+    ci_bool result = false;
 
-    a_json = cJSON_Parse(a);
-    TEST_ASSERT_NOT_NULL_MESSAGE(a_json, "Failed to parse a.");
-    b_json = cJSON_Parse(b);
-    TEST_ASSERT_NOT_NULL_MESSAGE(b_json, "Failed to parse b.");
+    a_ci = ci_Parse(a);
+    TEST_ASSERT_NOT_NULL_MESSAGE(a_ci, "Failed to parse a.");
+    b_ci = ci_Parse(b);
+    TEST_ASSERT_NOT_NULL_MESSAGE(b_ci, "Failed to parse b.");
 
-    result = cJSON_Compare(a_json, b_json, case_sensitive);
+    result = ci_Compare(a_ci, b_ci, case_sensitive);
 
-    cJSON_Delete(a_json);
-    cJSON_Delete(b_json);
+    ci_Delete(a_ci);
+    ci_Delete(b_ci);
 
     return result;
 }
 
-static void cjson_compare_should_compare_null_pointer_as_not_equal(void)
+static void cci_compare_should_compare_null_pointer_as_not_equal(void)
 {
-    TEST_ASSERT_FALSE(cJSON_Compare(NULL, NULL, true));
-    TEST_ASSERT_FALSE(cJSON_Compare(NULL, NULL, false));
+    TEST_ASSERT_FALSE(ci_Compare(NULL, NULL, true));
+    TEST_ASSERT_FALSE(ci_Compare(NULL, NULL, false));
 }
 
-static void cjson_compare_should_compare_invalid_as_not_equal(void)
+static void cci_compare_should_compare_invalid_as_not_equal(void)
 {
-    cJSON invalid[1];
+    ci invalid[1];
     memset(invalid, '\0', sizeof(invalid));
 
-    TEST_ASSERT_FALSE(cJSON_Compare(invalid, invalid, false));
-    TEST_ASSERT_FALSE(cJSON_Compare(invalid, invalid, true));
+    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, false));
+    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, true));
 }
 
-static void cjson_compare_should_compare_numbers(void)
+static void cci_compare_should_compare_numbers(void)
 {
     TEST_ASSERT_TRUE(compare_from_string("1", "1", true));
     TEST_ASSERT_TRUE(compare_from_string("1", "1", false));
@@ -72,7 +72,7 @@ static void cjson_compare_should_compare_numbers(void)
     TEST_ASSERT_FALSE(compare_from_string("1", "2", false));
 }
 
-static void cjson_compare_should_compare_booleans(void)
+static void cci_compare_should_compare_booleans(void)
 {
     /* true */
     TEST_ASSERT_TRUE(compare_from_string("true", "true", true));
@@ -89,7 +89,7 @@ static void cjson_compare_should_compare_booleans(void)
     TEST_ASSERT_FALSE(compare_from_string("false", "true", false));
 }
 
-static void cjson_compare_should_compare_null(void)
+static void cci_compare_should_compare_null(void)
 {
     TEST_ASSERT_TRUE(compare_from_string("null", "null", true));
     TEST_ASSERT_TRUE(compare_from_string("null", "null", false));
@@ -98,18 +98,18 @@ static void cjson_compare_should_compare_null(void)
     TEST_ASSERT_FALSE(compare_from_string("null", "true", false));
 }
 
-static void cjson_compare_should_not_accept_invalid_types(void)
+static void cci_compare_should_not_accept_invalid_types(void)
 {
-    cJSON invalid[1];
+    ci invalid[1];
     memset(invalid, '\0', sizeof(invalid));
 
-    invalid->type = cJSON_Number | cJSON_String;
+    invalid->type = ci_Number | ci_String;
 
-    TEST_ASSERT_FALSE(cJSON_Compare(invalid, invalid, true));
-    TEST_ASSERT_FALSE(cJSON_Compare(invalid, invalid, false));
+    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, true));
+    TEST_ASSERT_FALSE(ci_Compare(invalid, invalid, false));
 }
 
-static void cjson_compare_should_compare_strings(void)
+static void cci_compare_should_compare_strings(void)
 {
     TEST_ASSERT_TRUE(compare_from_string("\"abcdefg\"", "\"abcdefg\"", true));
     TEST_ASSERT_TRUE(compare_from_string("\"abcdefg\"", "\"abcdefg\"", false));
@@ -118,27 +118,27 @@ static void cjson_compare_should_compare_strings(void)
     TEST_ASSERT_FALSE(compare_from_string("\"ABCDEFG\"", "\"abcdefg\"", false));
 }
 
-static void cjson_compare_should_compare_raw(void)
+static void cci_compare_should_compare_raw(void)
 {
-    cJSON *raw1 = NULL;
-    cJSON *raw2 = NULL;
+    ci *raw1 = NULL;
+    ci *raw2 = NULL;
 
-    raw1 = cJSON_Parse("\"[true, false]\"");
+    raw1 = ci_Parse("\"[true, false]\"");
     TEST_ASSERT_NOT_NULL(raw1);
-    raw2 = cJSON_Parse("\"[true, false]\"");
+    raw2 = ci_Parse("\"[true, false]\"");
     TEST_ASSERT_NOT_NULL(raw2);
 
-    raw1->type = cJSON_Raw;
-    raw2->type = cJSON_Raw;
+    raw1->type = ci_Raw;
+    raw2->type = ci_Raw;
 
-    TEST_ASSERT_TRUE(cJSON_Compare(raw1, raw2, true));
-    TEST_ASSERT_TRUE(cJSON_Compare(raw1, raw2, false));
+    TEST_ASSERT_TRUE(ci_Compare(raw1, raw2, true));
+    TEST_ASSERT_TRUE(ci_Compare(raw1, raw2, false));
 
-    cJSON_Delete(raw1);
-    cJSON_Delete(raw2);
+    ci_Delete(raw1);
+    ci_Delete(raw2);
 }
 
-static void cjson_compare_should_compare_arrays(void)
+static void cci_compare_should_compare_arrays(void)
 {
     TEST_ASSERT_TRUE(compare_from_string("[]", "[]", true));
     TEST_ASSERT_TRUE(compare_from_string("[]", "[]", false));
@@ -157,7 +157,7 @@ static void cjson_compare_should_compare_arrays(void)
     TEST_ASSERT_FALSE(compare_from_string("[1,2,3]", "[1,2]", false));
 }
 
-static void cjson_compare_should_compare_objects(void)
+static void cci_compare_should_compare_objects(void)
 {
     TEST_ASSERT_TRUE(compare_from_string("{}", "{}", true));
     TEST_ASSERT_TRUE(compare_from_string("{}", "{}", false));
@@ -189,20 +189,20 @@ static void cjson_compare_should_compare_objects(void)
                 false))
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
     UNITY_BEGIN();
 
-    RUN_TEST(cjson_compare_should_compare_null_pointer_as_not_equal);
-    RUN_TEST(cjson_compare_should_compare_invalid_as_not_equal);
-    RUN_TEST(cjson_compare_should_compare_numbers);
-    RUN_TEST(cjson_compare_should_compare_booleans);
-    RUN_TEST(cjson_compare_should_compare_null);
-    RUN_TEST(cjson_compare_should_not_accept_invalid_types);
-    RUN_TEST(cjson_compare_should_compare_strings);
-    RUN_TEST(cjson_compare_should_compare_raw);
-    RUN_TEST(cjson_compare_should_compare_arrays);
-    RUN_TEST(cjson_compare_should_compare_objects);
+    RUN_TEST(cci_compare_should_compare_null_pointer_as_not_equal);
+    RUN_TEST(cci_compare_should_compare_invalid_as_not_equal);
+    RUN_TEST(cci_compare_should_compare_numbers);
+    RUN_TEST(cci_compare_should_compare_booleans);
+    RUN_TEST(cci_compare_should_compare_null);
+    RUN_TEST(cci_compare_should_not_accept_invalid_types);
+    RUN_TEST(cci_compare_should_compare_strings);
+    RUN_TEST(cci_compare_should_compare_raw);
+    RUN_TEST(cci_compare_should_compare_arrays);
+    RUN_TEST(cci_compare_should_compare_objects);
 
     return UNITY_END();
 }

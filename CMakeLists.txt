@@ -1,7 +1,7 @@
 set(CMAKE_LEGACY_CYGWIN_WIN32 0)
 cmake_minimum_required(VERSION 3.3)
 
-project(cJSON
+project(ci
     VERSION 1.7.18
     LANGUAGES C CXX)
 
@@ -12,8 +12,8 @@ cmake_policy(SET CMP0054 NEW)  # set CMP0054 policy
 
 include(GNUInstallDirs)
 
-set(CJSON_VERSION_SO 1)
-set(CJSON_UTILS_VERSION_SO 1)
+set(CI_VERSION_SO 1)
+set(CI_UTILS_VERSION_SO 1)
 
 set(custom_compiler_flags)
 
@@ -90,11 +90,11 @@ endif()
 option(ENABLE_PUBLIC_SYMBOLS "Export library symbols." On)
 if (ENABLE_PUBLIC_SYMBOLS)
     list(APPEND custom_compiler_flags -fvisibility=hidden)
-    add_definitions(-DCJSON_EXPORT_SYMBOLS -DCJSON_API_VISIBILITY)
+    add_definitions(-DCI_EXPORT_SYMBOLS -DCI_API_VISIBILITY)
 endif()
 option(ENABLE_HIDDEN_SYMBOLS "Hide library symbols." Off)
 if (ENABLE_HIDDEN_SYMBOLS)
-    add_definitions(-DCJSON_HIDE_SYMBOLS -UCJSON_API_VISIBILITY)
+    add_definitions(-DCI_HIDE_SYMBOLS -UCI_API_VISIBILITY)
 endif()
 
 # apply custom compiler flags
@@ -111,163 +111,163 @@ endforeach()
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(ENABLE_TARGET_EXPORT "Enable exporting of CMake targets. Disable when it causes problems!" ON)
 
-#cJSON
-set(CJSON_LIB cjson)
+#ci
+set(CI_LIB cci)
 
-file(GLOB HEADERS cJSON.h)
-set(SOURCES cJSON.c)
+file(GLOB HEADERS ci.h)
+set(SOURCES ci.c)
 
 option(BUILD_SHARED_AND_STATIC_LIBS "Build both shared and static libraries" Off)
-option(CJSON_OVERRIDE_BUILD_SHARED_LIBS "Override BUILD_SHARED_LIBS with CJSON_BUILD_SHARED_LIBS" OFF)
-option(CJSON_BUILD_SHARED_LIBS "Overrides BUILD_SHARED_LIBS if CJSON_OVERRIDE_BUILD_SHARED_LIBS is enabled" ON)
-option(ENABLE_CJSON_VERSION_SO "Enables cJSON so version" ON)
+option(CI_OVERRIDE_BUILD_SHARED_LIBS "Override BUILD_SHARED_LIBS with CI_BUILD_SHARED_LIBS" OFF)
+option(CI_BUILD_SHARED_LIBS "Overrides BUILD_SHARED_LIBS if CI_OVERRIDE_BUILD_SHARED_LIBS is enabled" ON)
+option(ENABLE_CI_VERSION_SO "Enables ci so version" ON)
 
-if ((CJSON_OVERRIDE_BUILD_SHARED_LIBS AND CJSON_BUILD_SHARED_LIBS) OR ((NOT CJSON_OVERRIDE_BUILD_SHARED_LIBS) AND BUILD_SHARED_LIBS))
-    set(CJSON_LIBRARY_TYPE SHARED)
+if ((CI_OVERRIDE_BUILD_SHARED_LIBS AND CI_BUILD_SHARED_LIBS) OR ((NOT CI_OVERRIDE_BUILD_SHARED_LIBS) AND BUILD_SHARED_LIBS))
+    set(CI_LIBRARY_TYPE SHARED)
 else()
-    set(CJSON_LIBRARY_TYPE STATIC)
+    set(CI_LIBRARY_TYPE STATIC)
 endif()
 
 
 if (NOT BUILD_SHARED_AND_STATIC_LIBS)
-    add_library("${CJSON_LIB}" "${CJSON_LIBRARY_TYPE}" "${HEADERS}" "${SOURCES}")
+    add_library("${CI_LIB}" "${CI_LIBRARY_TYPE}" "${HEADERS}" "${SOURCES}")
 else()
     # See https://cmake.org/Wiki/CMake_FAQ#How_do_I_make_my_shared_and_static_libraries_have_the_same_root_name.2C_but_different_suffixes.3F
-    add_library("${CJSON_LIB}" SHARED "${HEADERS}" "${SOURCES}")
-    add_library("${CJSON_LIB}-static" STATIC "${HEADERS}" "${SOURCES}")
-    set_target_properties("${CJSON_LIB}-static" PROPERTIES OUTPUT_NAME "${CJSON_LIB}")
-    set_target_properties("${CJSON_LIB}-static" PROPERTIES PREFIX "lib")
+    add_library("${CI_LIB}" SHARED "${HEADERS}" "${SOURCES}")
+    add_library("${CI_LIB}-static" STATIC "${HEADERS}" "${SOURCES}")
+    set_target_properties("${CI_LIB}-static" PROPERTIES OUTPUT_NAME "${CI_LIB}")
+    set_target_properties("${CI_LIB}-static" PROPERTIES PREFIX "lib")
 endif()
 if (NOT WIN32)
-    target_link_libraries("${CJSON_LIB}" m)
+    target_link_libraries("${CI_LIB}" m)
 endif()
 
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/library_config/libcjson.pc.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/libcjson.pc" @ONLY)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/library_config/libcci.pc.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/libcci.pc" @ONLY)
 
-install(FILES cJSON.h DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}/cjson")
-install (FILES "${CMAKE_CURRENT_BINARY_DIR}/libcjson.pc" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
-install(TARGETS "${CJSON_LIB}"
-    EXPORT "${CJSON_LIB}"
+install(FILES ci.h DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}/cci")
+install (FILES "${CMAKE_CURRENT_BINARY_DIR}/libcci.pc" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
+install(TARGETS "${CI_LIB}"
+    EXPORT "${CI_LIB}"
     ARCHIVE DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
     LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
     RUNTIME DESTINATION "${CMAKE_INSTALL_FULL_BINDIR}"
     INCLUDES DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}"
 )
 if (BUILD_SHARED_AND_STATIC_LIBS)
-    install(TARGETS "${CJSON_LIB}-static"
-    EXPORT "${CJSON_LIB}" 
+    install(TARGETS "${CI_LIB}-static"
+    EXPORT "${CI_LIB}" 
     ARCHIVE DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
     INCLUDES DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}"
 )
 endif()
 if(ENABLE_TARGET_EXPORT)
     # export library information for CMake projects
-    install(EXPORT "${CJSON_LIB}" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cJSON")
+    install(EXPORT "${CI_LIB}" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/ci")
 endif()
 
-if(ENABLE_CJSON_VERSION_SO)
-    set_target_properties("${CJSON_LIB}"
+if(ENABLE_CI_VERSION_SO)
+    set_target_properties("${CI_LIB}"
         PROPERTIES
-            SOVERSION "${CJSON_VERSION_SO}"
+            SOVERSION "${CI_VERSION_SO}"
             VERSION "${PROJECT_VERSION}")
 endif()
 
-#cJSON_Utils
-option(ENABLE_CJSON_UTILS "Enable building the cJSON_Utils library." OFF)
-if(ENABLE_CJSON_UTILS)
-    set(CJSON_UTILS_LIB cjson_utils)
+#ci_Utils
+option(ENABLE_CI_UTILS "Enable building the ci_Utils library." OFF)
+if(ENABLE_CI_UTILS)
+    set(CI_UTILS_LIB cci_utils)
 
-    file(GLOB HEADERS_UTILS cJSON_Utils.h)
-    set(SOURCES_UTILS cJSON_Utils.c)
+    file(GLOB HEADERS_UTILS ci_Utils.h)
+    set(SOURCES_UTILS ci_Utils.c)
 
     if (NOT BUILD_SHARED_AND_STATIC_LIBS)
-        add_library("${CJSON_UTILS_LIB}" "${CJSON_LIBRARY_TYPE}" "${HEADERS_UTILS}" "${SOURCES_UTILS}")
-        target_link_libraries("${CJSON_UTILS_LIB}" "${CJSON_LIB}")
+        add_library("${CI_UTILS_LIB}" "${CI_LIBRARY_TYPE}" "${HEADERS_UTILS}" "${SOURCES_UTILS}")
+        target_link_libraries("${CI_UTILS_LIB}" "${CI_LIB}")
     else()
-        add_library("${CJSON_UTILS_LIB}" SHARED "${HEADERS_UTILS}" "${SOURCES_UTILS}")
-        target_link_libraries("${CJSON_UTILS_LIB}" "${CJSON_LIB}")
-        add_library("${CJSON_UTILS_LIB}-static" STATIC "${HEADERS_UTILS}" "${SOURCES_UTILS}")
-        target_link_libraries("${CJSON_UTILS_LIB}-static" "${CJSON_LIB}-static")
-        set_target_properties("${CJSON_UTILS_LIB}-static" PROPERTIES OUTPUT_NAME "${CJSON_UTILS_LIB}")
-        set_target_properties("${CJSON_UTILS_LIB}-static" PROPERTIES PREFIX "lib")
+        add_library("${CI_UTILS_LIB}" SHARED "${HEADERS_UTILS}" "${SOURCES_UTILS}")
+        target_link_libraries("${CI_UTILS_LIB}" "${CI_LIB}")
+        add_library("${CI_UTILS_LIB}-static" STATIC "${HEADERS_UTILS}" "${SOURCES_UTILS}")
+        target_link_libraries("${CI_UTILS_LIB}-static" "${CI_LIB}-static")
+        set_target_properties("${CI_UTILS_LIB}-static" PROPERTIES OUTPUT_NAME "${CI_UTILS_LIB}")
+        set_target_properties("${CI_UTILS_LIB}-static" PROPERTIES PREFIX "lib")
     endif()
 
-    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/library_config/libcjson_utils.pc.in"
-        "${CMAKE_CURRENT_BINARY_DIR}/libcjson_utils.pc" @ONLY)
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/library_config/libcci_utils.pc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/libcci_utils.pc" @ONLY)
 
-    install(TARGETS "${CJSON_UTILS_LIB}"
-        EXPORT "${CJSON_UTILS_LIB}"
+    install(TARGETS "${CI_UTILS_LIB}"
+        EXPORT "${CI_UTILS_LIB}"
         ARCHIVE DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
         LIBRARY DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
         RUNTIME DESTINATION "${CMAKE_INSTALL_FULL_BINDIR}"
         INCLUDES DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}"
     )
     if (BUILD_SHARED_AND_STATIC_LIBS)
-        install(TARGETS "${CJSON_UTILS_LIB}-static" 
-        EXPORT "${CJSON_UTILS_LIB}" 
+        install(TARGETS "${CI_UTILS_LIB}-static" 
+        EXPORT "${CI_UTILS_LIB}" 
         ARCHIVE DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}"
         INCLUDES DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}"
         )
     endif()
-    install(FILES cJSON_Utils.h DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}/cjson")
-    install (FILES "${CMAKE_CURRENT_BINARY_DIR}/libcjson_utils.pc" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
+    install(FILES ci_Utils.h DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}/cci")
+    install (FILES "${CMAKE_CURRENT_BINARY_DIR}/libcci_utils.pc" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig")
     if(ENABLE_TARGET_EXPORT)
       # export library information for CMake projects
-      install(EXPORT "${CJSON_UTILS_LIB}" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cJSON")
+      install(EXPORT "${CI_UTILS_LIB}" DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/ci")
     endif()
 
-    if(ENABLE_CJSON_VERSION_SO)
-        set_target_properties("${CJSON_UTILS_LIB}"
+    if(ENABLE_CI_VERSION_SO)
+        set_target_properties("${CI_UTILS_LIB}"
             PROPERTIES
-                SOVERSION "${CJSON_UTILS_VERSION_SO}"
+                SOVERSION "${CI_UTILS_VERSION_SO}"
                 VERSION "${PROJECT_VERSION}")
     endif()
 endif()
 
 # create the other package config files
 configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/library_config/cJSONConfig.cmake.in"
-    ${PROJECT_BINARY_DIR}/cJSONConfig.cmake @ONLY)
+    "${CMAKE_CURRENT_SOURCE_DIR}/library_config/ciConfig.cmake.in"
+    ${PROJECT_BINARY_DIR}/ciConfig.cmake @ONLY)
 configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/library_config/cJSONConfigVersion.cmake.in"
-    ${PROJECT_BINARY_DIR}/cJSONConfigVersion.cmake @ONLY)
+    "${CMAKE_CURRENT_SOURCE_DIR}/library_config/ciConfigVersion.cmake.in"
+    ${PROJECT_BINARY_DIR}/ciConfigVersion.cmake @ONLY)
 
 if(ENABLE_TARGET_EXPORT)
     # Install package config files
-    install(FILES ${PROJECT_BINARY_DIR}/cJSONConfig.cmake
-        ${PROJECT_BINARY_DIR}/cJSONConfigVersion.cmake
-        DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cJSON")
+    install(FILES ${PROJECT_BINARY_DIR}/ciConfig.cmake
+        ${PROJECT_BINARY_DIR}/ciConfigVersion.cmake
+        DESTINATION "${CMAKE_INSTALL_FULL_LIBDIR}/cmake/ci")
 endif()
 
-option(ENABLE_CJSON_TEST "Enable building cJSON test" ON)
-if(ENABLE_CJSON_TEST)
+option(ENABLE_CI_TEST "Enable building ci test" ON)
+if(ENABLE_CI_TEST)
     enable_testing()
 
-    set(TEST_CJSON cJSON_test)
-    add_executable("${TEST_CJSON}" test.c)
-    target_link_libraries("${TEST_CJSON}" "${CJSON_LIB}")
+    set(TEST_CCI ci_test)
+    add_executable("${TEST_CCI}" test.c)
+    target_link_libraries("${TEST_CCI}" "${CI_LIB}")
 
-    add_test(NAME ${TEST_CJSON} COMMAND "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CJSON}")
+    add_test(NAME ${TEST_CCI} COMMAND "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CCI}")
 
-    # Disable -fsanitize=float-divide-by-zero for cJSON_test
+    # Disable -fsanitize=float-divide-by-zero for ci_test
     if (FLAG_SUPPORTED_fsanitizefloatdividebyzero)
         if ("${CMAKE_VERSION}" VERSION_LESS "2.8.12")
             set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fno-sanitize=float-divide-by-zero")
         else()
-            target_compile_options(${TEST_CJSON} PRIVATE "-fno-sanitize=float-divide-by-zero")
+            target_compile_options(${TEST_CCI} PRIVATE "-fno-sanitize=float-divide-by-zero")
         endif()
     endif()
 
     #"check" target that automatically builds everything and runs the tests
     add_custom_target(check
         COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-        DEPENDS ${TEST_CJSON})
+        DEPENDS ${TEST_CCI})
 endif()
 
 #Create the uninstall target
-option(ENABLE_CJSON_UNINSTALL "Enable creating uninstall target" ON)
-if(ENABLE_CJSON_UNINSTALL)
+option(ENABLE_CI_UNINSTALL "Enable creating uninstall target" ON)
+if(ENABLE_CI_UNINSTALL)
   add_custom_target(uninstall "${CMAKE_COMMAND}" -P
     "${PROJECT_SOURCE_DIR}/library_config/uninstall.cmake")
 endif()
@@ -282,6 +282,6 @@ add_subdirectory(tests)
 add_subdirectory(fuzzing)
 
 add_fuzz_test(fuzz fuzz.cpp)
-target_link_libraries(fuzz PRIVATE ${CJSON_LIB})
+target_link_libraries(fuzz PRIVATE ${CI_LIB})
 
 add_subdirectory(cifuzz-spark)

@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -28,12 +28,12 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static cJSON *parse_file(const char *filename)
+static ci *parse_file(const char *filename)
 {
-    cJSON *parsed = NULL;
+    ci *parsed = NULL;
     char *content = read_file(filename);
 
-    parsed = cJSON_Parse(content);
+    parsed = ci_Parse(content);
 
     if (content != NULL)
     {
@@ -47,7 +47,7 @@ static void do_test(const char *test_name)
 {
     char *expected = NULL;
     char *actual = NULL;
-    cJSON *tree = NULL;
+    ci *tree = NULL;
 
     size_t test_name_length = 0;
     /* path of the test input */
@@ -77,8 +77,8 @@ static void do_test(const char *test_name)
     TEST_ASSERT_NOT_NULL_MESSAGE(tree, "Failed to read of parse test.");
 
     /* print the parsed tree */
-    actual = cJSON_Print(tree);
-    TEST_ASSERT_NOT_NULL_MESSAGE(actual, "Failed to print tree back to JSON.");
+    actual = ci_Print(tree);
+    TEST_ASSERT_NOT_NULL_MESSAGE(actual, "Failed to print tree back to CI.");
 
 
     TEST_ASSERT_EQUAL_STRING(expected, actual);
@@ -90,7 +90,7 @@ static void do_test(const char *test_name)
     }
     if (tree != NULL)
     {
-        cJSON_Delete(tree);
+        ci_Delete(tree);
     }
     if (actual != NULL)
     {
@@ -134,15 +134,15 @@ static void file_test5_should_be_parsed_and_printed(void)
 static void file_test6_should_not_be_parsed(void)
 {
     char *test6 = NULL;
-    cJSON *tree = NULL;
+    ci *tree = NULL;
 
     test6 = read_file("inputs/test6");
     TEST_ASSERT_NOT_NULL_MESSAGE(test6, "Failed to read test6 data.");
 
-    tree = cJSON_Parse(test6);
-    TEST_ASSERT_NULL_MESSAGE(tree, "Should fail to parse what is not JSON.");
+    tree = ci_Parse(test6);
+    TEST_ASSERT_NULL_MESSAGE(tree, "Should fail to parse what is not CI.");
 
-    TEST_ASSERT_EQUAL_PTR_MESSAGE(test6, cJSON_GetErrorPtr(), "Error pointer is incorrect.");
+    TEST_ASSERT_EQUAL_PTR_MESSAGE(test6, ci_GetErrorPtr(), "Error pointer is incorrect.");
 
     if (test6 != NULL)
     {
@@ -150,7 +150,7 @@ static void file_test6_should_not_be_parsed(void)
     }
     if (tree != NULL)
     {
-        cJSON_Delete(tree);
+        ci_Delete(tree);
     }
 }
 
@@ -182,22 +182,22 @@ static void file_test11_should_be_parsed_and_printed(void)
 static void test12_should_not_be_parsed(void)
 {
     const char *test12 = "{ \"name\": ";
-    cJSON *tree = NULL;
+    ci *tree = NULL;
 
-    tree = cJSON_Parse(test12);
-    TEST_ASSERT_NULL_MESSAGE(tree, "Should fail to parse incomplete JSON.");
+    tree = ci_Parse(test12);
+    TEST_ASSERT_NULL_MESSAGE(tree, "Should fail to parse incomplete CI.");
 
-    TEST_ASSERT_EQUAL_PTR_MESSAGE(test12 + strlen(test12), cJSON_GetErrorPtr(), "Error pointer is incorrect.");
+    TEST_ASSERT_EQUAL_PTR_MESSAGE(test12 + strlen(test12), ci_GetErrorPtr(), "Error pointer is incorrect.");
 
     if (tree != NULL)
     {
-        cJSON_Delete(tree);
+        ci_Delete(tree);
     }
 }
 
 static void test13_should_be_parsed_without_null_termination(void)
 {
-    cJSON *tree = NULL;
+    ci *tree = NULL;
     const char test_13[] = "{" \
                                 "\"Image\":{" \
                                     "\"Width\":800," \
@@ -215,18 +215,18 @@ static void test13_should_be_parsed_without_null_termination(void)
     char test_13_wo_null[sizeof(test_13) - 1];
     memcpy(test_13_wo_null, test_13, sizeof(test_13) - 1);
 
-    tree = cJSON_ParseWithLength(test_13_wo_null, sizeof(test_13) - 1);
-    TEST_ASSERT_NOT_NULL_MESSAGE(tree, "Failed to parse valid json.");
+    tree = ci_ParseWithLength(test_13_wo_null, sizeof(test_13) - 1);
+    TEST_ASSERT_NOT_NULL_MESSAGE(tree, "Failed to parse valid ci.");
 
     if (tree != NULL)
     {
-        cJSON_Delete(tree);
+        ci_Delete(tree);
     }
 }
 
 static void test14_should_not_be_parsed(void)
 {
-    cJSON *tree = NULL;
+    ci *tree = NULL;
     const char test_14[] = "{" \
                                 "\"Image\":{" \
                                     "\"Width\":800," \
@@ -241,12 +241,12 @@ static void test14_should_not_be_parsed(void)
                                 "}" \
                             "}";
 
-    tree = cJSON_ParseWithLength(test_14, sizeof(test_14) - 2);
+    tree = ci_ParseWithLength(test_14, sizeof(test_14) - 2);
     TEST_ASSERT_NULL_MESSAGE(tree, "Should not continue after buffer_length is reached.");
 
     if (tree != NULL)
     {
-        cJSON_Delete(tree);
+        ci_Delete(tree);
     }
 }
 
@@ -262,22 +262,22 @@ static void test15_should_not_heap_buffer_overflow(void)
 
     for (i = 0; i < sizeof(strings) / sizeof(strings[0]); i+=1)
     {
-        const char *json_string = strings[i];
-        size_t len = strlen(json_string);
-        cJSON *json = NULL;
+        const char *ci_string = strings[i];
+        size_t len = strlen(ci_string);
+        ci *ciJ = NULL;
 
         char *exact_size_heap = (char*)malloc(len);
         TEST_ASSERT_NOT_NULL(exact_size_heap);
 
-        memcpy(exact_size_heap, json_string, len);
-        json = cJSON_ParseWithLength(exact_size_heap, len);
+        memcpy(exact_size_heap, ci_string, len);
+        ciJ = ci_ParseWithLength(exact_size_heap, len);
 
-        cJSON_Delete(json);
+        ci_Delete(ciJ);
         free(exact_size_heap);
     }
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(file_test1_should_be_parsed_and_printed);

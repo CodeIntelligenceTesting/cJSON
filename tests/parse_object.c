@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
+  Copyright (c) 2009-2017 Dave Gamble and ci contributors
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -28,21 +28,21 @@
 #include "unity/src/unity.h"
 #include "common.h"
 
-static cJSON item[1];
+static ci item[1];
 
-static void assert_is_object(cJSON *object_item)
+static void assert_is_object(ci *object_item)
 {
     TEST_ASSERT_NOT_NULL_MESSAGE(object_item, "Item is NULL.");
 
     assert_not_in_list(object_item);
-    assert_has_type(object_item, cJSON_Object);
+    assert_has_type(object_item, ci_Object);
     assert_has_no_reference(object_item);
     assert_has_no_const_string(object_item);
     assert_has_no_valuestring(object_item);
     assert_has_no_string(object_item);
 }
 
-static void assert_is_child(cJSON *child_item, const char *name, int type)
+static void assert_is_child(ci *child_item, const char *name, int type)
 {
     TEST_ASSERT_NOT_NULL_MESSAGE(child_item, "Child item is NULL.");
     TEST_ASSERT_NOT_NULL_MESSAGE(child_item->string, "Child item doesn't have a name.");
@@ -50,11 +50,11 @@ static void assert_is_child(cJSON *child_item, const char *name, int type)
     TEST_ASSERT_BITS(0xFF, type, child_item->type);
 }
 
-static void assert_not_object(const char *json)
+static void assert_not_object(const char *ciJ)
 {
     parse_buffer parsebuffer = { 0, 0, 0, 0, { 0, 0, 0 } };
-    parsebuffer.content = (const unsigned char*)json;
-    parsebuffer.length = strlen(json) + sizeof("");
+    parsebuffer.content = (const unsigned char*)ciJ;
+    parsebuffer.length = strlen(ciJ) + sizeof("");
     parsebuffer.hooks = global_hooks;
 
     TEST_ASSERT_FALSE(parse_object(item, &parsebuffer));
@@ -62,11 +62,11 @@ static void assert_not_object(const char *json)
     reset(item);
 }
 
-static void assert_parse_object(const char *json)
+static void assert_parse_object(const char *ciJ)
 {
     parse_buffer parsebuffer = { 0, 0, 0, 0, { 0, 0, 0 } };
-    parsebuffer.content = (const unsigned char*)json;
-    parsebuffer.length = strlen(json) + sizeof("");
+    parsebuffer.content = (const unsigned char*)ciJ;
+    parsebuffer.length = strlen(ciJ) + sizeof("");
     parsebuffer.hooks = global_hooks;
 
     TEST_ASSERT_TRUE(parse_object(item, &parsebuffer));
@@ -88,42 +88,42 @@ static void parse_object_should_parse_objects_with_one_element(void)
 {
 
     assert_parse_object("{\"one\":1}");
-    assert_is_child(item->child, "one", cJSON_Number);
+    assert_is_child(item->child, "one", ci_Number);
     reset(item);
 
     assert_parse_object("{\"hello\":\"world!\"}");
-    assert_is_child(item->child, "hello", cJSON_String);
+    assert_is_child(item->child, "hello", ci_String);
     reset(item);
 
     assert_parse_object("{\"array\":[]}");
-    assert_is_child(item->child, "array", cJSON_Array);
+    assert_is_child(item->child, "array", ci_Array);
     reset(item);
 
     assert_parse_object("{\"null\":null}");
-    assert_is_child(item->child, "null", cJSON_NULL);
+    assert_is_child(item->child, "null", ci_NULL);
     reset(item);
 }
 
 static void parse_object_should_parse_objects_with_multiple_elements(void)
 {
     assert_parse_object("{\"one\":1\t,\t\"two\"\n:2, \"three\":3}");
-    assert_is_child(item->child, "one", cJSON_Number);
-    assert_is_child(item->child->next, "two", cJSON_Number);
-    assert_is_child(item->child->next->next, "three", cJSON_Number);
+    assert_is_child(item->child, "one", ci_Number);
+    assert_is_child(item->child->next, "two", ci_Number);
+    assert_is_child(item->child->next->next, "three", ci_Number);
     reset(item);
 
     {
         size_t i = 0;
-        cJSON *node = NULL;
+        ci *node = NULL;
         int expected_types[7] =
         {
-            cJSON_Number,
-            cJSON_NULL,
-            cJSON_True,
-            cJSON_False,
-            cJSON_Array,
-            cJSON_String,
-            cJSON_Object
+            ci_Number,
+            ci_NULL,
+            ci_True,
+            ci_False,
+            ci_Array,
+            ci_String,
+            ci_Object
         };
         const char *expected_names[7] =
         {
@@ -162,10 +162,10 @@ static void parse_object_should_not_parse_non_objects(void)
     assert_not_object("\"{}hello world!\n\"");
 }
 
-int CJSON_CDECL main(void)
+int CI_CDECL main(void)
 {
-    /* initialize cJSON item */
-    memset(item, 0, sizeof(cJSON));
+    /* initialize ci item */
+    memset(item, 0, sizeof(ci));
 
     UNITY_BEGIN();
     RUN_TEST(parse_object_should_parse_empty_objects);
